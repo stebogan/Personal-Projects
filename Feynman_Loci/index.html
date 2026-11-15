@@ -1,0 +1,1211 @@
+<title>Feynman Loci</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=Kalam:wght@400;700&display=swap">
+<style>
+/* Layout: lab notebook on graph paper (light) / chalkboard (dark); one narrow column, bottom tab bar, cards only for things you act on. */
+:root {
+  --bg: #F2F4F0;
+  --grid: rgba(28, 37, 65, 0.055);
+  --surface: #FFFFFF;
+  --surface-2: #E8ECE6;
+  --ink: #1C2541;
+  --muted: #586179;
+  --line: #D3D9D6;
+  --accent: #2B55C9;
+  --on-accent: #FFFFFF;
+  --hl-bg: #FFE57A;
+  --hl-ink: #1C2541;
+  --gap: #C3315F;
+  --ok: #24785A;
+  --warn: #A86A00;
+  --shadow: 0 1px 0 rgba(28,37,65,.06), 0 6px 20px -12px rgba(28,37,65,.25);
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --f-hand: "Kalam", "Bradley Hand", "Segoe Print", cursive;
+  --r: 12px;
+  --tabbar: 64px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17231F; --grid: rgba(236, 239, 230, 0.035); --surface: #1F2F29; --surface-2: #283A33;
+    --ink: #ECEFE6; --muted: #A2B0A7; --line: #34483F; --accent: #93B6FF; --on-accent: #0F1A16;
+    --hl-bg: rgba(240, 214, 100, 0.30); --hl-ink: #FFF6D6; --gap: #FF86AC; --ok: #7FD6AA; --warn: #F0C062;
+    --shadow: 0 1px 0 rgba(0,0,0,.25), 0 8px 24px -14px rgba(0,0,0,.7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17231F; --grid: rgba(236, 239, 230, 0.035); --surface: #1F2F29; --surface-2: #283A33;
+  --ink: #ECEFE6; --muted: #A2B0A7; --line: #34483F; --accent: #93B6FF; --on-accent: #0F1A16;
+  --hl-bg: rgba(240, 214, 100, 0.30); --hl-ink: #FFF6D6; --gap: #FF86AC; --ok: #7FD6AA; --warn: #F0C062;
+  --shadow: 0 1px 0 rgba(0,0,0,.25), 0 8px 24px -14px rgba(0,0,0,.7);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+#app {
+  max-width: 720px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px calc(var(--tabbar) + 40px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: 22px;
+}
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 500; }
+p { margin: 0; }
+a { color: var(--accent); }
+.hand { font-family: var(--f-hand); }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.eyebrow { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.stack-lg { display: flex; flex-direction: column; gap: 18px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.spread { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+.section { display: flex; flex-direction: column; gap: 12px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+hr.rule { border: 0; border-top: 1px dashed var(--line); margin: 4px 0; width: 100%; }
+
+/* Controls */
+button, .btn {
+  font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .5; cursor: default; }
+.btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--accent); padding-inline: 8px; }
+.btn-danger { color: var(--gap); }
+.btn-sm { min-height: 34px; padding: 6px 10px; font-size: .85rem; }
+.btn-block { width: 100%; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input[type=text], textarea, select {
+  font: inherit; font-size: 16px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0;
+}
+textarea { resize: vertical; min-height: 96px; line-height: 1.55; }
+textarea.tall { min-height: 200px; }
+label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .9rem; }
+label.field > span.hint { font-weight: 400; color: var(--muted); font-size: .85rem; }
+.chip {
+  border-radius: 999px; min-height: 36px; padding: 6px 12px; font-size: .85rem; font-weight: 500;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.pill.due { background: var(--accent); color: var(--on-accent); }
+.pill.done { color: var(--ok); }
+.pill.gap { color: var(--gap); }
+
+/* AI + device features appear only once available */
+.ai, .mic, .dl { display: none !important; }
+body.has-ai .ai { display: inline-flex !important; }
+body.has-ai div.ai, body.has-ai section.ai { display: flex !important; }
+body.has-mic .mic { display: inline-flex !important; }
+body.has-dl .dl { display: inline-flex !important; }
+body.has-ai .no-ai, body.has-dl .no-dl { display: none !important; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+
+/* Header */
+.masthead { display: flex; flex-direction: column; gap: 4px; }
+.masthead .quote { font-family: var(--f-hand); font-size: 1.05rem; color: var(--muted); }
+.status { font-size: .78rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: flex-start; }
+.status::before { content: ""; flex: 0 0 7px; height: 7px; margin-top: .45em; border-radius: 50%; background: var(--muted); }
+.status.cloud::before { background: var(--ok); }
+.status.local::before { background: var(--warn); }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat b { font-family: var(--f-display); font-size: 1.7rem; font-variant-numeric: tabular-nums; line-height: 1; }
+.stat span { font-size: .78rem; color: var(--muted); }
+a.stat { text-decoration: none; color: inherit; }
+
+/* Mode picker */
+.modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+.mode { text-align: left; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; padding: 14px; min-height: 0; border-radius: var(--r); }
+.mode .t { font-family: var(--f-display); font-size: 1rem; font-weight: 700; }
+.mode .d { font-weight: 400; font-size: .83rem; color: var(--muted); }
+
+/* Lists */
+.list { display: flex; flex-direction: column; gap: 8px; }
+.item { display: flex; gap: 12px; align-items: center; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; color: inherit; min-width: 0; }
+.item .grow > * { overflow: hidden; text-overflow: ellipsis; }
+.item .title { font-weight: 600; white-space: nowrap; }
+.item .sub { font-size: .82rem; color: var(--muted); white-space: nowrap; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); display: block; }
+.dots i.on { background: var(--accent); }
+.empty { border: 1.5px dashed var(--line); border-radius: var(--r); padding: 18px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.empty p { color: var(--muted); }
+
+/* Topic */
+.back { align-self: flex-start; }
+.stepper { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 8px; }
+.stepper button { flex-direction: column; gap: 2px; padding: 6px 2px; min-height: 52px; border-radius: 10px; font-size: .72rem; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid transparent; }
+.stepper button b { font-family: var(--f-hand); font-size: 1.1rem; line-height: 1; color: var(--muted); }
+.stepper button[aria-current="step"] { background: var(--surface); border-color: var(--line); color: var(--ink); box-shadow: var(--shadow); }
+.stepper button[aria-current="step"] b { color: var(--accent); }
+.stepper button.done b { color: var(--ok); }
+.prompt { font-family: var(--f-hand); font-size: 1.2rem; line-height: 1.35; color: var(--ink); border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
+.tip { font-size: .85rem; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.tip b { color: var(--ink); }
+.editor { position: relative; }
+.editor .mic { position: absolute; right: 8px; bottom: 8px; }
+.mic[aria-pressed="true"] { background: var(--gap); color: #fff; border-color: var(--gap); }
+
+/* Clarity meter */
+.meter { display: flex; flex-direction: column; gap: 8px; }
+.scale { position: relative; height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--ok) 0 33%, var(--warn) 33% 58%, var(--gap) 58% 100%); opacity: .85; }
+.scale i { position: absolute; top: -4px; width: 4px; height: 18px; border-radius: 2px; background: var(--ink); transform: translateX(-50%); transition: left .25s; }
+.scale-labels { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.metric { display: flex; flex-direction: column; min-width: 0; }
+.metric b { font-family: var(--f-display); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.metric span { font-size: .72rem; color: var(--muted); }
+.verdict { font-weight: 600; font-size: .9rem; }
+.preview { font-size: .95rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+mark.j { background: var(--hl-bg); color: var(--hl-ink); border-radius: 3px; padding: 0 2px; }
+mark.w { background: transparent; color: inherit; text-decoration: underline wavy var(--gap); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); }
+
+/* Gaps notebook */
+.notebook { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow);
+  background-image: repeating-linear-gradient(transparent 0 33px, var(--line) 33px 34px); background-position: 0 44px; }
+.notebook h3 { font-family: var(--f-hand); font-size: 1.15rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.gap-row { display: flex; gap: 8px; align-items: flex-start; padding-block: 6px; }
+.gap-row .q { font-family: var(--f-hand); font-size: 1.1rem; line-height: 1.4; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gap-row.resolved .q { text-decoration: line-through; color: var(--muted); }
+.suggest { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; font-size: .9rem; }
+.suggest span { min-width: 0; overflow-wrap: anywhere; }
+.coach { border: 1px solid var(--line); border-radius: var(--r); padding: 14px; background: var(--surface-2); display: flex; flex-direction: column; gap: 10px; }
+.coach .score { font-family: var(--f-display); font-size: 1.5rem; }
+.resolve { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.resolve .q { font-family: var(--f-hand); font-size: 1.1rem; }
+
+/* Cards */
+.fc { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.flash { min-height: 260px; display: flex; flex-direction: column; gap: 14px; justify-content: space-between; padding: 22px; }
+.flash .q { font-family: var(--f-display); font-size: 1.35rem; line-height: 1.3; }
+.flash .a { font-family: var(--f-hand); font-size: 1.3rem; line-height: 1.4; border-top: 1px dashed var(--line); padding-top: 14px; }
+.grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.grades button { flex-direction: column; gap: 0; padding: 6px 4px; }
+.grades button small { font-weight: 400; font-size: .72rem; color: var(--muted); }
+.g-again { color: var(--gap); }
+.g-easy { color: var(--ok); }
+.progress { height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--accent); }
+
+/* Palace */
+.route { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 8px; }
+.route svg { display: block; width: 100%; height: auto; min-width: 300px; }
+.route .path { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+.route .node { fill: var(--accent); stroke: var(--surface); stroke-width: 3; }
+.route .node.empty { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.route .num { fill: var(--on-accent); font: 700 11px var(--f-body); text-anchor: middle; dominant-baseline: central; }
+.route .num.empty { fill: var(--muted); }
+.route .lbl { fill: var(--ink); font: 500 10px var(--f-body); text-anchor: middle; }
+.route .start { fill: var(--muted); font: 400 13px var(--f-hand); }
+.locus { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.locus .n { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+.locus .n.empty { background: transparent; border: 1.5px dashed var(--muted); color: var(--muted); }
+.locus .fields { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.locus .tools { display: flex; gap: 4px; flex-wrap: wrap; }
+.forge { display: flex; flex-direction: column; gap: 6px; }
+.forge button { text-align: left; justify-content: flex-start; font-weight: 400; font-family: var(--f-hand); font-size: 1.02rem; line-height: 1.35; }
+.emsa { display: flex; flex-wrap: wrap; gap: 6px; }
+.emsa span { font-size: .75rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.walk { min-height: 360px; display: flex; flex-direction: column; gap: 16px; justify-content: space-between; padding: 22px; }
+.walk .where { font-family: var(--f-display); font-size: 1.9rem; line-height: 1.15; }
+.walk .what { font-family: var(--f-display); font-size: 1.5rem; color: var(--accent); }
+.walk .img { font-family: var(--f-hand); font-size: 1.2rem; line-height: 1.4; }
+
+/* Tab bar */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px));
+}
+.tabbar nav { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tabbar); }
+.tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: var(--muted); font-size: .72rem; font-weight: 600; position: relative; }
+.tabbar a[aria-current="page"] { color: var(--accent); }
+.tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar .badge { position: absolute; top: 8px; left: calc(50% + 6px); background: var(--gap); color: #fff; font-size: .65rem; min-width: 17px; height: 17px; border-radius: 999px; display: grid; place-items: center; padding: 0 4px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar) + 14px + env(safe-area-inset-bottom, 0px)); z-index: 30;
+  background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: .9rem; font-weight: 500; max-width: calc(100% - 32px); box-shadow: var(--shadow); }
+details.guide { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 0 16px; }
+details.guide summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
+details.guide ol, details.guide ul { margin: 0 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: .92rem; }
+.loading { padding: 60px 0; text-align: center; font-family: var(--f-hand); font-size: 1.3rem; color: var(--muted); }
+.conf { display: flex; gap: 6px; }
+.conf button { width: 44px; padding: 0; }
+.conf button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.count { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count.over { color: var(--gap); font-weight: 600; }
+@media (max-width: 420px) {
+  h1 { font-size: 1.7rem; }
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  .stat b { font-size: 1.45rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<main id="app" aria-live="polite"><div class="loading">Opening your notebook…</div></main>
+<div class="tabbar"><nav id="tabs"></nav></div>
+<div id="toast" class="toast" hidden></div>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rid = p => p + "-" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const today = () => iso(new Date());
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+const clone = o => JSON.parse(JSON.stringify(o));
+const words = t => (String(t || "").match(/[A-Za-z0-9][A-Za-z0-9'’-]*/g) || []);
+const shortDate = s => { try { return new Date(s).toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch { return ""; } };
+const ivl = n => n <= 0 ? "today" : n === 1 ? "1 day" : n < 30 ? n + " days" : n < 365 ? Math.round(n / 30) + " mo" : (n / 365).toFixed(1) + " yr";
+
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+/* ---------- content ---------- */
+const MODES = {
+  concept: { label: "Learn a concept", desc: "Understand an idea well enough to explain it to a kid.",
+    why: "Why do you want to understand this?", explain: t => `Explain “${t}” to a curious 12-year-old. No notes, no jargon.` },
+  problem: { label: "Solve a problem", desc: "Rubber-duck it: say the problem plainly until the stuck part shows itself.",
+    why: "What does “solved” look like?", explain: t => `Explain “${t}” to a friend who knows nothing about it: what you know, what you want, what you tried, and exactly where you get stuck.` },
+  decision: { label: "Think through a decision", desc: "Lay out the options in plain words, with what each really costs.",
+    why: "What are you deciding, and by when?", explain: t => `Explain the decision “${t}” in plain words: the options, what each one really costs, and what would change your mind.` },
+  skill: { label: "Learn a skill or process", desc: "Write the steps so someone could follow them without you.",
+    why: "What will you be able to do once you have it?", explain: t => `Explain how to do “${t}” as if someone will follow your steps tomorrow without you there.` },
+  read: { label: "Digest a book, paper or lecture", desc: "Close the source and rebuild the main idea from memory.",
+    why: "What are you reading, and what do you want from it?", explain: t => `Close the source. From memory, explain the main idea of “${t}” and why it matters.` },
+  teach: { label: "Prepare to teach or present", desc: "Write it the way you'll say it, then hunt for the weak spots.",
+    why: "Who is the audience, and what should they walk away with?", explain: t => `Write what you'd actually say about “${t}”, start to finish, in spoken words.` }
+};
+const AUDIENCES = { kid: "a curious 12-year-old", friend: "a smart friend outside the field", colleague: "a new teammate" };
+const STEPS = [
+  { key: "frame", n: "0", label: "Frame" },
+  { key: "explain", n: "1", label: "Explain" },
+  { key: "gaps", n: "2", label: "Gaps" },
+  { key: "refine", n: "3", label: "Refine" },
+  { key: "lock", n: "4", label: "Lock in" }
+];
+const HANDWAVES = ["basically", "essentially", "obviously", "clearly", "simply", "just", "somehow", "sort of", "kind of", "etc", "and so on", "and so forth", "magic", "magically", "of course", "trivially", "it turns out", "stuff", "things like that", "in some way", "for some reason"];
+const COMMON_LONG = new Set(["everything", "everybody", "everyone", "understanding", "information", "especially", "actually", "usually", "absolutely", "unfortunately", "definitely", "necessary", "experience", "community", "interesting", "particularly", "immediately", "individual", "television", "anything", "everywhere", "together", "anybody", "already", "material", "eventually", "originally", "naturally", "basically", "obviously", "probably", "generally", "especially", "energy", "important", "imagine", "different"]);
+const HOME_STATIONS = ["Front door", "Doormat", "Hallway mirror", "Coat hooks", "Kitchen doorway", "Fridge", "Sink", "Stove", "Dining table", "Sofa", "TV", "Bookshelf", "Bathroom sink", "Bathtub", "Bed"];
+
+/* ---------- readability ---------- */
+function syllables(w) {
+  w = w.toLowerCase().replace(/[^a-z]/g, "");
+  if (!w) return 0;
+  if (w.length <= 3) return 1;
+  w = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "");
+  const m = w.match(/[aeiouy]{1,2}/g);
+  return Math.max(1, m ? m.length : 1);
+}
+function termsOf(t) { return String(t.terms || "").split(/[,;\n]/).map(s => s.trim()).filter(s => s.length > 1); }
+function analyze(text, terms = []) {
+  const src = String(text || "");
+  const ws = words(src);
+  const sentences = Math.max(1, (src.match(/[^.!?\n]+[.!?]*/g) || []).filter(s => words(s).length).length);
+  const syl = ws.reduce((a, w) => a + syllables(w), 0);
+  const nw = ws.length;
+  const grade = nw ? Math.max(0, 0.39 * (nw / sentences) + 11.8 * (syl / nw) - 15.59) : 0;
+  const marks = [];
+  const lower = src.toLowerCase();
+  for (const h of HANDWAVES) {
+    const re = new RegExp("\\b" + h.replace(/ /g, "\\s+") + "\\b", "gi"); let m;
+    while ((m = re.exec(src))) marks.push([m.index, m.index + m[0].length, "w", m[0]]);
+  }
+  for (const term of terms) {
+    const re = new RegExp("\\b" + term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"); let m;
+    while ((m = re.exec(src))) marks.push([m.index, m.index + m[0].length, "j", m[0]]);
+  }
+  const wre = /[A-Za-z][A-Za-z'’-]*/g; let m;
+  while ((m = wre.exec(src))) {
+    const w = m[0];
+    const acronym = /^[A-Z]{2,}s?$/.test(w) && w.length <= 6 && !["I", "OK", "TV"].includes(w);
+    const long = syllables(w) >= 4 && !COMMON_LONG.has(w.toLowerCase());
+    if (acronym || long) marks.push([m.index, m.index + w.length, "j", w]);
+  }
+  marks.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const clean = []; let end = -1;
+  for (const mk of marks) if (mk[0] >= end) { clean.push(mk); end = mk[1]; }
+  const jargon = [...new Set(clean.filter(x => x[2] === "j").map(x => x[3].toLowerCase()))];
+  const waves = [...new Set(clean.filter(x => x[2] === "w").map(x => x[3].toLowerCase()))];
+  let html = "", pos = 0;
+  for (const [s, e, k] of clean) { html += esc(src.slice(pos, s)) + `<mark class="${k}">` + esc(src.slice(s, e)) + "</mark>"; pos = e; }
+  html += esc(src.slice(pos));
+  return { words: nw, sentences, avg: nw / sentences, grade, jargon, waves, html, used: lower };
+}
+function verdict(g, n) {
+  if (n < 25) return ["Keep going. Write at least a paragraph.", "muted"];
+  if (g <= 6.5) return ["Plain enough for a 12-year-old.", "ok"];
+  if (g <= 9.5) return ["Clear for a general reader. Can you go simpler?", "warn"];
+  if (g <= 12.5) return ["Getting technical. Shorter sentences, smaller words.", "gap"];
+  return ["Textbook-dense. You may be hiding behind the words.", "gap"];
+}
+
+/* ---------- spaced repetition (SM-2, lightly tuned) ---------- */
+function schedule(c, q) {
+  c.ease = c.ease || 2.5; c.reps = c.reps || 0; c.interval = c.interval || 0;
+  if (q < 3) { c.reps = 0; c.interval = 0; c.lapses = (c.lapses || 0) + 1; }
+  else {
+    c.reps++;
+    if (c.reps === 1) c.interval = q === 5 ? 2 : 1;
+    else if (c.reps === 2) c.interval = q === 5 ? 5 : q === 3 ? 2 : 3;
+    else c.interval = Math.max(c.interval + 1, Math.round(c.interval * c.ease * (q === 3 ? 0.75 : q === 5 ? 1.3 : 1)));
+  }
+  c.ease = Math.max(1.3, c.ease + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+  c.due = addDays(c.interval); c.last = today();
+  return c;
+}
+const previewIvl = (c, q) => ivl(schedule(clone(c), q).interval);
+
+/* ---------- state ---------- */
+const S = {
+  items: {}, mode: "loading", ready: false, dirty: new Set(), stale: false,
+  ai: null, mic: null, micTarget: null, micOn: false, dl: null,
+  ui: { ai: {}, confirm: null, review: null, walk: null, exportText: null, newPalace: false, place: {}, fill: {} }
+};
+const topics = () => Object.values(S.items).filter(x => x.kind === "topic");
+const palaces = () => Object.values(S.items).filter(x => x.kind === "palace");
+const byUpdated = (a, b) => (b.updated || "").localeCompare(a.updated || "");
+function dueCards() {
+  const t = today(), out = [];
+  for (const tp of topics()) for (const c of tp.cards || []) if (c.q && c.a && (c.due || t) <= t) out.push({ tid: tp.id, cid: c.id });
+  return out;
+}
+const filledLoci = p => (p.loci || []).filter(l => l.item && l.item.trim());
+const duePalaces = () => palaces().filter(p => filledLoci(p).length && (p.review?.due || today()) <= today());
+
+/* ---------- storage: Claude account (db) or this device ---------- */
+const LS_KEY = "feynman-loci-v1";
+const local = {
+  read() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch { return {}; } },
+  write(all) { try { localStorage.setItem(LS_KEY, JSON.stringify(all)); return true; } catch { return false; } },
+  async put(doc) { const all = this.read(); all[doc.id] = doc; if (!this.write(all)) throw { code: "local_full" }; },
+  async remove(id) { const all = this.read(); delete all[id]; this.write(all); }
+};
+let cloud = null;
+const store = {
+  put: doc => cloud ? cloud.doc(doc.id).set(doc) : local.put(doc),
+  remove: id => cloud ? cloud.doc(id).delete() : local.remove(id)
+};
+const timers = {}, saving = {};
+function touch(doc) { doc.updated = new Date().toISOString(); save(doc.id); }
+function save(id, delay = 600) {
+  S.dirty.add(id); clearTimeout(timers[id]);
+  timers[id] = setTimeout(() => { delete timers[id]; flush(id); }, delay);
+}
+async function flush(id) {
+  if (saving[id]) { saving[id].again = true; return; }
+  saving[id] = { again: false };
+  try {
+    const doc = S.items[id];
+    if (doc) await store.put(clone(doc)); else await store.remove(id);
+  } catch (e) {
+    if (e?.code === "unavailable") { setTimeout(() => save(id, 0), 1500 + Math.random() * 1500); }
+    else toast(e?.code === "quota_exceeded" ? "Storage is full. Delete or export old items." : e?.code === "local_full" ? "This device's storage is full. Export a backup." : "Couldn't save. Check your connection.");
+  }
+  const again = saving[id].again; delete saving[id];
+  if (again) flush(id); else if (!timers[id]) S.dirty.delete(id);
+}
+function flushAll() { for (const id of Object.keys(timers)) { clearTimeout(timers[id]); delete timers[id]; flush(id); } }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAll(); });
+window.addEventListener("pagehide", flushAll);
+
+function editing() { const a = document.activeElement; return a && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName) && $("#app").contains(a); }
+let pendingRender = false;
+function softRender() { if (editing()) pendingRender = true; else render(); }
+document.addEventListener("focusout", () => { if (pendingRender) setTimeout(() => { if (!editing() && pendingRender) { pendingRender = false; render(); } }, 250); });
+
+async function boot() {
+  if (!window.claude?.use) { useLocal(); return; }
+  claude.use("sample").then(s => { if (s) { S.ai = s; document.body.classList.add("has-ai"); } });
+  claude.use("downloads").then(d => { if (d) { S.dl = d; document.body.classList.add("has-dl"); } });
+  claude.use("dictation").then(d => {
+    if (!d) return;
+    S.mic = d; document.body.classList.add("has-mic");
+    d.onFinal(({ text }) => {
+      const ta = S.micTarget && document.getElementById(S.micTarget);
+      if (!ta || !text) return;
+      ta.value += (ta.value && !/\s$/.test(ta.value) ? " " : "") + text.trim();
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    d.onState(({ state }) => { S.micOn = state === "listening"; document.querySelectorAll(".mic").forEach(b => b.setAttribute("aria-pressed", String(S.micOn))); });
+  });
+  const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+  const uid = user ? await user.id().catch(() => null) : null;
+  if (!db || !uid) { useLocal(); return; }
+  try { cloud = db.collection("data/users/" + uid); } catch { useLocal(); return; }
+  S.mode = "cloud";
+  const slow = setTimeout(() => { S.stale = true; if (!S.ready) { S.ready = true; render(); } else softRender(); }, 10000);
+  cloud.onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(slow); S.stale = false; }
+    const next = {};
+    for (const d of snap.docs) next[d.id] = clone(d.data());
+    for (const id of S.dirty) { if (S.items[id]) next[id] = S.items[id]; else delete next[id]; }
+    S.items = next;
+    const first = !S.ready; S.ready = true;
+    if (first) render(); else softRender();
+  }, err => {
+    clearTimeout(slow);
+    if (err.code === "revoked") { cloud = null; useLocal(true); }
+    else { S.stale = true; S.ready = true; softRender(); }
+  });
+}
+function useLocal(keep) {
+  if (!keep) S.items = local.read(); else local.write(S.items);
+  S.mode = "local"; S.ready = true; render();
+}
+
+/* ---------- AI coach ---------- */
+const AI_ERR = {
+  rate_limited: "Claude is busy or you've reached a usage limit. Try again in a little while.",
+  not_granted: "Claude wasn't allowed for this page. The rest of the app still works.",
+  sampling_disabled: "Claude isn't available on this account.",
+  invalid_json: "The answer came back garbled. Tap to try again.",
+  refused: "Claude declined that one. Try rewording it.",
+  session_expired: "Sign in to Claude again, then retry.",
+  prompt_too_large: "That's too much text at once. Shorten it and retry."
+};
+const HIDE = new Set(["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"]);
+async function askJSON(key, prompt, tier = "default") {
+  if (!S.ai || S.ui.ai[key]?.busy) return null;
+  S.ui.ai[key] = { busy: true }; render();
+  try {
+    const v = await S.ai.json(prompt, { modelTier: tier });
+    S.ui.ai[key] = {}; return v;
+  } catch (e) {
+    S.ui.ai[key] = { err: AI_ERR[e?.code] || "Couldn't reach Claude. Try again." };
+    if (HIDE.has(e?.code)) { S.ai = null; document.body.classList.remove("has-ai"); }
+    return null;
+  }
+}
+const aiBtn = (key, act, label, attrs = "", cls = "") => {
+  const st = S.ui.ai[key] || {};
+  return `<button class="ai ${cls}" data-act="${act}" ${attrs} ${st.busy ? "disabled" : ""}>${st.busy ? "Thinking…" : label}</button>` +
+    (st.err ? `<p class="small ai" style="color:var(--gap)">${esc(st.err)}</p>` : "");
+};
+const topicContext = t => `Topic: "${t.title}"\nTask type: ${MODES[t.mode]?.label || "Learn a concept"}\nAudience: ${AUDIENCES[t.audience || "kid"]}\nTheir explanation:\n"""\n${(t.explanation || "").slice(0, 8000)}\n"""`;
+
+async function aiCritique(t) {
+  const v = await askJSON("crit-" + t.id, `You are playing the Feynman technique's listener: ${AUDIENCES[t.audience || "kid"]} who is bright, curious and keeps asking "but why?". Read the explanation below and find exactly where it would lose you.
+
+${topicContext(t)}
+
+Reply with only JSON in this shape:
+{"questions": ["3 to 5 short, naive-but-sharp questions you'd ask, each aimed at a real gap or skipped step"],
+ "jargon": ["words or phrases used without being explained"],
+ "handwaving": ["short quotes (under 12 words) where a step is skipped or asserted without a reason"],
+ "errors": ["anything factually wrong or misleading, else empty"],
+ "clarity": 1-10,
+ "fixFirst": "the single most useful thing to fix, one sentence"}`);
+  t = S.items[t.id]; if (!t) return;
+  if (v && typeof v === "object") { t.critique = { ...v, at: new Date().toISOString() }; touch(t); }
+  render();
+}
+async function aiCards(t) {
+  const v = await askJSON("cards-" + t.id, `Turn this learner's explanation into spaced-repetition flashcards that test understanding, not trivia. Prefer "why" and "what would happen if" questions. Use the learner's own plain language in answers; keep answers under 30 words. Fix anything factually wrong.
+
+${topicContext(t)}
+Their one-line summary: ${t.oneLiner || "(none)"}
+Gaps they resolved: ${(t.gaps || []).filter(g => g.answer).map(g => g.text + " -> " + g.answer).join(" | ") || "(none)"}
+
+Reply with only a JSON array of 4 to 7 objects: [{"q": "question", "a": "answer"}]`);
+  t = S.items[t.id]; if (!t) return;
+  if (Array.isArray(v)) {
+    t.cards = t.cards || [];
+    for (const c of v) if (c && c.q && c.a) t.cards.push({ id: rid("c"), q: String(c.q), a: String(c.a), due: today() });
+    touch(t); toast(`Added ${v.length} cards`);
+  }
+  render();
+}
+async function aiAnalogies(t) {
+  const v = await askJSON("ana-" + t.id, `Suggest 3 everyday analogies that would help ${AUDIENCES[t.audience || "kid"]} understand this. Each must map clearly onto the real mechanism, and say honestly where it breaks down.
+
+${topicContext(t)}
+
+Reply with only a JSON array: [{"analogy": "one or two sentences", "breaksDown": "where the analogy stops being true, one sentence"}]`);
+  if (Array.isArray(v)) S.ui.ai["ana-list-" + t.id] = v;
+  render();
+}
+async function aiForge(p, l) {
+  const v = await askJSON("forge-" + l.id, `Memory palace coach. The learner must remember: "${l.item}"${l.note ? ` (context: ${l.note})` : ""}.
+It goes at this station in their memory palace: "${l.spot}" (palace: ${p.place || p.name}).
+Invent 3 different vivid mental images that put the thing to remember physically AT that station. Use the classic rules: exaggerated size, motion, strong sense details (smell, sound, texture), absurdity or humor, and a pun or sound-alike on the word when it helps. Each under 35 words, written in present tense.
+
+Reply with only a JSON array of 3 strings.`, "quick");
+  if (Array.isArray(v)) S.ui.ai["forge-list-" + l.id] = v.map(String);
+  render();
+}
+async function aiStations(p) {
+  const v = await askJSON("stations-" + p.id, `Help build a memory palace (method of loci). The place: "${p.place || p.name}".
+List 12 distinct, concrete stations someone would pass in a natural walking order through that place. Use physical objects or spots that are easy to picture and differ from each other (avoid two similar items like two chairs). 1 to 4 words each.
+
+Reply with only a JSON array of 12 strings.`, "quick");
+  p = S.items[p.id]; if (!p) return;
+  if (Array.isArray(v)) {
+    p.loci = (p.loci || []).filter(l => l.item || l.spot);
+    for (const s of v) p.loci.push({ id: rid("l"), spot: String(s), item: "", image: "" });
+    touch(p);
+  }
+  render();
+}
+
+/* ---------- factories ---------- */
+function newTopic(mode) {
+  const t = { kind: "topic", id: rid("t"), mode, title: "", audience: "kid", why: "", terms: "", prior: "", confBefore: 0, confAfter: 0,
+    explanation: "", drafts: [], gaps: [], analogy: "", oneLiner: "", cards: [], step: 0, status: "active",
+    created: new Date().toISOString(), updated: new Date().toISOString() };
+  S.items[t.id] = t; save(t.id, 0); return t;
+}
+function newPalace(name, place, stations) {
+  const p = { kind: "palace", id: rid("p"), name: name || "New palace", place: place || "",
+    loci: (stations || []).map(s => ({ id: rid("l"), spot: s, item: "", image: "" })),
+    review: { due: today(), interval: 0, ease: 2.5, reps: 0, history: [] },
+    created: new Date().toISOString(), updated: new Date().toISOString() };
+  S.items[p.id] = p; save(p.id, 0); return p;
+}
+function loadExamples() {
+  const t = newTopic("concept");
+  Object.assign(t, {
+    title: "Why is the sky blue? (example)", why: "I've heard “Rayleigh scattering” a hundred times and still can't explain it.",
+    terms: "Rayleigh scattering, wavelength", prior: "Something about light bouncing off air. Sunsets are red for a related reason.", confBefore: 2, step: 2,
+    explanation: "Sunlight is basically all the colors mixed together. When it hits the atmosphere, the molecules cause Rayleigh scattering, which is inversely proportional to the fourth power of the wavelength, so blue light gets scattered everywhere and somehow that's what we see when we look up.",
+    gaps: [{ id: rid("g"), text: "What does “scattering” actually look like for one air molecule?", answer: "", source: "", resolved: false },
+           { id: rid("g"), text: "If violet scatters even more than blue, why isn't the sky violet?", answer: "", source: "", resolved: false }],
+    cards: [{ id: rid("c"), q: "Why does blue light scatter more than red light?", a: "Shorter waves get knocked around by tiny air molecules far more than long waves. Blue waves are short, red waves are long.", due: today() }]
+  });
+  t.drafts = [{ text: t.explanation, at: new Date().toISOString(), grade: analyze(t.explanation).grade }];
+  touch(t);
+  const planets = [["Doorway", "Mercury", "A tiny thermometer is jammed in the doorframe, silver mercury dripping out and sizzling on the floor."],
+    ["Fridge", "Venus", "The Venus de Milo statue is stuck inside the fridge, steaming in a cloud of yellow, rotten-egg gas."],
+    ["Sink", "Earth", "A globe spins in the sink like a top, flinging oceans of water all over your shirt."],
+    ["Stove", "Mars", "A Mars chocolate bar melts into a red puddle on the burner. It smells burnt."],
+    ["Toaster", "Jupiter", "A giant slice of toast with a red jam spot pops out so hard it cracks the ceiling."],
+    ["Spice rack", "Saturn", "Onion rings hula-hoop around every spice jar, spinning and flicking salt at you."],
+    ["Window", "Uranus", "An ice-blue bowling ball rolls sideways along the window sill, tipped over on its side."],
+    ["Bin", "Neptune", "A sea god's trident stabs up through the bin lid, spraying cold seawater."]];
+  const p = newPalace("Kitchen palace (example)", "My kitchen, walking in from the hallway", []);
+  p.loci = planets.map(([spot, item, image]) => ({ id: rid("l"), spot, item, image, note: "Planets in order from the Sun" }));
+  touch(p);
+  toast("Added an example topic and palace"); render();
+}
+
+/* ---------- views ---------- */
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>',
+  learn: '<svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>',
+  palaces: '<svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10M19 20V10M9 20v-6M15 20v-6M3 10l9-6 9 6z"/></svg>',
+  review: '<svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/></svg>'
+};
+function renderTabs(route) {
+  const n = dueCards().length + duePalaces().length;
+  const cur = route.startsWith("t-") ? "learn" : route.startsWith("p-") || route.startsWith("walk-") ? "palaces" : route;
+  $("#tabs").innerHTML = [["home", "Today"], ["learn", "Learn"], ["palaces", "Palaces"], ["review", "Review"]].map(([r, l]) =>
+    `<a href="#${r}" ${cur === r ? 'aria-current="page"' : ""}>${ICONS[r]}<span>${l}</span>${r === "review" && n ? `<span class="badge">${n}</span>` : ""}</a>`).join("");
+}
+const statusLine = () => S.mode === "cloud"
+  ? `<span class="status cloud">${S.stale ? "Can't reach your saved notebook right now. Changes will sync when it's back." : "Saved to your Claude account, on every device"}</span>`
+  : `<span class="status local">Saved on this device only. Export a backup now and then.</span>`;
+const stepDots = t => `<span class="dots" aria-label="Step ${(t.step || 0) + 1} of 5">${STEPS.map((s, i) => `<i class="${i <= (t.step || 0) ? "on" : ""}"></i>`).join("")}</span>`;
+const topicItem = t => `<a class="item" href="#${t.id}"><div class="grow"><div class="title">${esc(t.title || "Untitled")}</div><div class="sub">${esc(MODES[t.mode]?.label || "")} · ${STEPS[t.step || 0].label}${(t.gaps || []).filter(g => !g.resolved).length ? ` · ${(t.gaps || []).filter(g => !g.resolved).length} open gaps` : ""}</div></div>${t.status === "done" ? '<span class="pill done">Done</span>' : stepDots(t)}</a>`;
+const palaceItem = p => { const f = filledLoci(p).length, due = f && (p.review?.due || today()) <= today();
+  return `<a class="item" href="#${p.id}"><div class="grow"><div class="title">${esc(p.name)}</div><div class="sub">${f} of ${(p.loci || []).length} stations filled${p.review?.history?.length ? ` · last walk ${Math.round(p.review.history.at(-1).score * 100)}%` : ""}</div></div>${due ? '<span class="pill due">Walk today</span>' : ""}</a>`; };
+const modeGrid = () => `<div class="modes">${Object.entries(MODES).map(([k, m]) => `<button class="mode" data-act="new-topic" data-mode="${k}"><span class="t">${m.label}</span><span class="d">${m.desc}</span></button>`).join("")}</div>`;
+
+function viewHome() {
+  const tps = topics().sort(byUpdated), pls = palaces().sort(byUpdated);
+  const active = tps.filter(t => t.status !== "done");
+  const nCards = dueCards().length, nPal = duePalaces().length;
+  const reviewedToday = tps.reduce((a, t) => a + (t.cards || []).filter(c => c.last === today()).length, 0);
+  return `
+  <header class="masthead">
+    <p class="quote">“What I cannot create, I do not understand.”</p>
+    <h1>Feynman Loci</h1>
+    ${statusLine()}
+  </header>
+  <div class="stats">
+    <a class="stat" href="#review"><b>${nCards + nPal}</b><span>due for review</span></a>
+    <a class="stat" href="#learn"><b>${active.length}</b><span>topics in progress</span></a>
+    <div class="stat"><b>${reviewedToday}</b><span>cards reviewed today</span></div>
+  </div>
+  ${nCards + nPal ? `<a class="btn btn-primary btn-block" href="#review">Start today's review · ${nCards} card${nCards === 1 ? "" : "s"}${nPal ? `, ${nPal} palace walk${nPal === 1 ? "" : "s"}` : ""}</a>` : ""}
+  <section class="section">
+    <div class="section-head"><h2>Start a session</h2></div>
+    ${modeGrid()}
+  </section>
+  ${!tps.length && !pls.length ? `<div class="empty"><h3>Your notebook is empty</h3><p>Pick a session above, or load a worked example: a half-finished explanation of why the sky is blue, and a kitchen memory palace holding the planets in order.</p><button data-act="examples">Load the examples</button></div>` : ""}
+  ${active.length ? `<section class="section"><div class="section-head"><h2>Continue</h2><a href="#learn" class="small">All topics</a></div><div class="list">${active.slice(0, 4).map(topicItem).join("")}</div></section>` : ""}
+  ${pls.length ? `<section class="section"><div class="section-head"><h2>Memory palaces</h2><a href="#palaces" class="small">All palaces</a></div><div class="list">${pls.slice(0, 3).map(palaceItem).join("")}</div></section>` : ""}
+  <details class="guide"><summary>How the method works</summary>
+    <ol>
+      <li><b>Frame.</b> Name what you want to understand and dump what you already know, without looking anything up.</li>
+      <li><b>Explain.</b> Write it for a 12-year-old. The clarity meter highlights jargon and hand-waving as you type.</li>
+      <li><b>Find the gaps.</b> Every place you stalled, reached for a big word, or said “basically” goes in the notebook of things you don't know.</li>
+      <li><b>Refine.</b> Go back to the source for each gap only, then rewrite simpler. Find an analogy and a one-line summary.</li>
+      <li><b>Lock it in.</b> Turn it into review cards and, for lists and sequences, place them in a memory palace.</li>
+    </ol>
+    <ul>
+      <li><b>Memory palace:</b> pick a place you know well, list spots in walking order, then put one vivid, absurd, moving image of each thing at each spot. Walk the route in your head to recall.</li>
+    </ul>
+  </details>
+  <section class="section">
+    <h2>Backup</h2>
+    <p class="small muted">Export everything as a JSON file, or import one to restore it.</p>
+    <div class="row">
+      <button class="dl" data-act="export">Export backup</button>
+      <button class="no-dl" data-act="export-text">${S.ui.exportText ? "Hide backup text" : "Show backup text"}</button>
+      <button data-act="import">Import backup</button>
+    </div>
+    ${S.ui.exportText ? `<textarea id="export-text" class="tall" readonly>${esc(S.ui.exportText)}</textarea><button data-act="copy-export">Copy</button>` : ""}
+  </section>`;
+}
+
+function viewLearn() {
+  const tps = topics().sort(byUpdated);
+  const active = tps.filter(t => t.status !== "done"), done = tps.filter(t => t.status === "done");
+  return `<h1>Learn</h1>
+  <section class="section"><h2>New session</h2>${modeGrid()}</section>
+  <section class="section"><h2>In progress</h2>${active.length ? `<div class="list">${active.map(topicItem).join("")}</div>` : `<div class="empty"><p>Nothing in progress. Pick a session type above to start.</p></div>`}</section>
+  ${done.length ? `<section class="section"><h2>Finished</h2><div class="list">${done.map(topicItem).join("")}</div></section>` : ""}`;
+}
+
+function confRow(t, field) {
+  return `<div class="conf" role="group">${[1, 2, 3, 4, 5].map(n => `<button data-act="conf" data-field="${field}" data-v="${n}" aria-pressed="${t[field] === n}">${n}</button>`).join("")}</div>`;
+}
+function metricsHTML(t, text) {
+  const a = analyze(text, termsOf(t));
+  const [v, cls] = verdict(a.grade, a.words);
+  const pct = Math.min(100, (a.grade / 18) * 100);
+  return `<div class="meter">
+    <div class="spread"><span class="eyebrow">Clarity meter</span><span class="verdict" style="color:var(--${cls === "muted" ? "muted" : cls})">${v}</span></div>
+    <div class="scale" aria-label="Reading grade ${a.grade.toFixed(1)}"><i style="left:${a.words ? pct : 0}%"></i></div>
+    <div class="scale-labels"><span>Grade 0</span><span>6</span><span>10</span><span>18+</span></div>
+    <div class="metrics">
+      <div class="metric"><b>${a.words ? a.grade.toFixed(1) : "–"}</b><span>reading grade</span></div>
+      <div class="metric"><b>${a.words ? a.avg.toFixed(0) : "–"}</b><span>words / sentence</span></div>
+      <div class="metric"><b>${a.jargon.length}</b><span>jargon flags</span></div>
+      <div class="metric"><b>${a.waves.length}</b><span>hand-waves</span></div>
+    </div>
+  </div>`;
+}
+function previewHTML(t, text) {
+  const a = analyze(text, termsOf(t));
+  if (!a.words) return `<p class="muted small">Your highlighted explanation appears here as you write.</p>`;
+  return `<div class="legend"><span><mark class="j">jargon</mark> big words, acronyms and your key terms</span><span><mark class="w">hand-wave</mark> words that skip a step</span></div><div class="preview">${a.html}</div>`;
+}
+
+function stepFrame(t) {
+  const m = MODES[t.mode] || MODES.concept;
+  return `<div class="stack-lg">
+    <label class="field">What are you working on?<input type="text" id="f-title-${t.id}" data-doc="${t.id}" data-field="title" value="${esc(t.title)}" placeholder="e.g. How vaccines train the immune system"></label>
+    <div class="stack"><span class="eyebrow">Session type</span><div class="row">${Object.entries(MODES).map(([k, mm]) => `<button class="chip" data-act="set" data-doc="${t.id}" data-field="mode" data-v="${k}" aria-pressed="${t.mode === k}">${mm.label}</button>`).join("")}</div></div>
+    <label class="field">${m.why}<textarea id="f-why-${t.id}" data-doc="${t.id}" data-field="why" placeholder="A clear purpose tells you when you're done.">${esc(t.why)}</textarea></label>
+    <label class="field">Key terms<span class="hint">Words you'd normally lean on. You'll have to explain each one without hiding behind it; the meter will flag them.</span><input type="text" id="f-terms-${t.id}" data-doc="${t.id}" data-field="terms" value="${esc(t.terms)}" placeholder="comma, separated, terms"></label>
+    <label class="field">What do you already know?<span class="hint">Brain-dump from memory. No looking things up. This is your baseline.</span><textarea id="f-prior-${t.id}" data-doc="${t.id}" data-field="prior" placeholder="Fragments are fine.">${esc(t.prior)}</textarea></label>
+    <div class="stack"><span class="eyebrow">How well could you explain it right now?</span>${confRow(t, "confBefore")}<span class="small muted">1 = no idea, 5 = I could teach it.</span></div>
+  </div>`;
+}
+function stepExplain(t) {
+  const m = MODES[t.mode] || MODES.concept;
+  return `<div class="stack-lg">
+    <p class="prompt">${esc(m.explain(t.title || "this"))}</p>
+    <div class="row"><span class="eyebrow">Explaining to</span>${Object.entries(AUDIENCES).map(([k, v]) => `<button class="chip" data-act="set" data-doc="${t.id}" data-field="audience" data-v="${k}" aria-pressed="${(t.audience || "kid") === k}">${v}</button>`).join("")}</div>
+    <div class="editor">
+      <textarea class="tall" id="ex-${t.id}" data-doc="${t.id}" data-field="explanation" data-metrics="1" placeholder="Start with the simplest true sentence you can say about it.">${esc(t.explanation)}</textarea>
+      <button class="mic btn-sm" data-act="mic" data-target="ex-${t.id}" aria-pressed="${S.micOn}" aria-label="Dictate">Speak</button>
+    </div>
+    <div class="card" id="metrics-${t.id}">${metricsHTML(t, t.explanation)}</div>
+    <div class="card" id="preview-${t.id}">${previewHTML(t, t.explanation)}</div>
+    <div class="tip"><b>Feynman's rule:</b> if you can't say it simply, you've found something you don't understand yet. Don't fix it now. Mark it and move on to Gaps. ${S.mic ? "" : "On iPhone, tap the keyboard's microphone to explain out loud."}</div>
+    <div class="row"><button data-act="draft" data-doc="${t.id}">Save as draft ${(t.drafts || []).length + 1}</button>${(t.drafts || []).length ? `<span class="small muted">${t.drafts.length} saved draft${t.drafts.length === 1 ? "" : "s"}</span>` : ""}</div>
+  </div>`;
+}
+function stepGaps(t) {
+  const a = analyze(t.explanation, termsOf(t));
+  const have = new Set((t.gaps || []).map(g => g.text.toLowerCase()));
+  const sugg = [
+    ...a.jargon.slice(0, 6).map(j => `Explain “${j}” without using the word.`),
+    ...a.waves.slice(0, 3).map(w => `Where I wrote “${w}”, what's the actual step?`)
+  ].filter(s => !have.has(s.toLowerCase()));
+  const c = t.critique;
+  const addBtn = s => `<button class="btn-sm" data-act="add-gap" data-doc="${t.id}" data-v="${esc(s)}" aria-label="Add as gap">+ Gap</button>`;
+  return `<div class="stack-lg">
+    <p class="prompt">Where did you stall, reach for a big word, or wave your hands? Write each one down as a question.</p>
+    <div class="notebook stack">
+      <h3>Notebook of things I don't know about</h3>
+      ${(t.gaps || []).length ? (t.gaps || []).map((g, i) => `<div class="gap-row ${g.resolved ? "resolved" : ""}"><span class="q">${esc(g.text)}</span><button class="btn-ghost btn-sm btn-danger" data-act="del-gap" data-doc="${t.id}" data-i="${i}" aria-label="Remove">✕</button></div>`).join("") : `<p class="muted hand" style="font-size:1.05rem">Nothing yet. An empty page here usually means you haven't looked hard enough.</p>`}
+      <div class="row"><input type="text" id="gap-in-${t.id}" class="grow" placeholder="e.g. Why does that happen, exactly?" style="flex:1 1 200px"><button data-act="add-gap-in" data-doc="${t.id}">Add</button></div>
+    </div>
+    ${sugg.length ? `<div class="stack"><span class="eyebrow">Found in your explanation</span>${sugg.map(s => `<div class="suggest"><span>${esc(s)}</span>${addBtn(s)}</div>`).join("")}</div>` : ""}
+    <div class="stack ai" style="flex-direction:column">
+      <div class="spread"><span class="eyebrow">Curious student</span>${aiBtn("crit-" + t.id, "critique", c ? "Ask again" : "Have Claude question you", `data-doc="${t.id}"`, "btn-sm")}</div>
+      ${!c ? `<p class="small muted">Claude plays ${esc(AUDIENCES[t.audience || "kid"])} and asks the questions your explanation can't answer yet.</p>` : `
+      <div class="coach">
+        <div class="spread"><span class="score">${esc(c.clarity ?? "?")}/10</span><span class="small muted">clarity · ${shortDate(c.at)}</span></div>
+        ${c.fixFirst ? `<p><b>Fix first:</b> ${esc(c.fixFirst)}</p>` : ""}
+        ${(c.questions || []).map(q => `<div class="suggest"><span>${esc(q)}</span>${have.has(String(q).toLowerCase()) ? '<span class="pill gap">In notebook</span>' : addBtn(q)}</div>`).join("")}
+        ${(c.jargon || []).length ? `<p class="small"><b>Unexplained terms:</b> ${(c.jargon || []).map(esc).join(", ")}</p>` : ""}
+        ${(c.handwaving || []).length ? `<p class="small"><b>Skipped steps:</b> ${(c.handwaving || []).map(h => "“" + esc(h) + "”").join(" · ")}</p>` : ""}
+        ${(c.errors || []).length ? `<p class="small" style="color:var(--gap)"><b>Check these:</b> ${(c.errors || []).map(esc).join(" · ")}</p>` : ""}
+      </div>`}
+    </div>
+  </div>`;
+}
+function stepRefine(t) {
+  const first = (t.drafts || [])[0];
+  const now = analyze(t.explanation, termsOf(t));
+  const ol = words(t.oneLiner).length;
+  const anas = S.ui.ai["ana-list-" + t.id];
+  return `<div class="stack-lg">
+    <p class="prompt">Now open the source, but only for your gaps. Answer each in your own plain words.</p>
+    ${(t.gaps || []).length ? (t.gaps || []).map((g, i) => `<div class="resolve">
+      <div class="spread"><span class="q">${esc(g.text)}</span><button class="chip btn-sm" data-act="toggle-gap" data-doc="${t.id}" data-i="${i}" aria-pressed="${!!g.resolved}">${g.resolved ? "Resolved" : "Mark resolved"}</button></div>
+      <textarea id="ga-${g.id}" data-doc="${t.id}" data-field="gaps.${i}.answer" placeholder="The answer, as you'd say it to a kid">${esc(g.answer)}</textarea>
+      <input type="text" id="gs-${g.id}" data-doc="${t.id}" data-field="gaps.${i}.source" value="${esc(g.source)}" placeholder="Source (book, page, link)">
+    </div>`).join("") : `<div class="empty"><p>No gaps logged. Go back a step and look for them, or carry on and rewrite.</p></div>`}
+    <hr class="rule">
+    <h2>Rewrite it simpler</h2>
+    <div class="editor">
+      <textarea class="tall" id="rw-${t.id}" data-doc="${t.id}" data-field="explanation" data-metrics="1">${esc(t.explanation)}</textarea>
+      <button class="mic btn-sm" data-act="mic" data-target="rw-${t.id}" aria-pressed="${S.micOn}" aria-label="Dictate">Speak</button>
+    </div>
+    <div class="card" id="metrics-${t.id}">${metricsHTML(t, t.explanation)}</div>
+    ${first && now.words ? `<p class="small muted">Draft 1 read at grade ${first.grade.toFixed(1)}. Now: grade ${now.grade.toFixed(1)}${now.grade < first.grade - 0.4 ? " — simpler." : now.grade > first.grade + 0.4 ? " — denser than before." : "."}</p>` : ""}
+    <div class="row"><button data-act="draft" data-doc="${t.id}">Save as draft ${(t.drafts || []).length + 1}</button></div>
+    <label class="field">An analogy<span class="hint">“It's like…” Then note where the analogy breaks.</span><textarea id="an-${t.id}" data-doc="${t.id}" data-field="analogy">${esc(t.analogy)}</textarea></label>
+    <div class="row">${aiBtn("ana-" + t.id, "analogies", "Suggest analogies", `data-doc="${t.id}"`, "btn-sm")}</div>
+    ${Array.isArray(anas) ? `<div class="stack">${anas.map((x, i) => `<div class="suggest"><span><b>${esc(x.analogy)}</b><br><span class="small muted">Breaks down: ${esc(x.breaksDown)}</span></span><button class="btn-sm" data-act="use-analogy" data-doc="${t.id}" data-i="${i}">Use</button></div>`).join("")}</div>` : ""}
+    <label class="field">The one-liner<span class="hint">The whole idea in 20 words or fewer.</span><input type="text" id="ol-${t.id}" data-doc="${t.id}" data-field="oneLiner" data-count="20" value="${esc(t.oneLiner)}"></label>
+    <span class="count ${ol > 20 ? "over" : ""}" id="count-ol-${t.id}">${ol} / 20 words</span>
+  </div>`;
+}
+function stepLock(t) {
+  const pls = palaces();
+  const sel = S.ui.place[t.id] || {};
+  return `<div class="stack-lg">
+    <div class="stack"><span class="eyebrow">How well could you explain it now?</span>${confRow(t, "confAfter")}
+      ${t.confBefore && t.confAfter ? `<span class="small muted">Started at ${t.confBefore}, now ${t.confAfter}.</span>` : ""}</div>
+    <section class="section">
+      <div class="spread"><h2>Review cards</h2>${aiBtn("cards-" + t.id, "gen-cards", "Write cards from my explanation", `data-doc="${t.id}"`, "btn-sm")}</div>
+      <p class="small muted">Cards come back for review on a spaced schedule: tomorrow, then days, then weeks.</p>
+      ${(t.cards || []).map((c, i) => `<div class="fc">
+        <div class="spread"><span class="eyebrow">Card ${i + 1}${c.due ? ` · due ${c.due <= today() ? "today" : shortDate(c.due + "T12:00")}` : ""}</span><button class="btn-ghost btn-sm btn-danger" data-act="del-card" data-doc="${t.id}" data-i="${i}">Delete</button></div>
+        <input type="text" id="cq-${c.id}" data-doc="${t.id}" data-field="cards.${i}.q" value="${esc(c.q)}" placeholder="Question">
+        <textarea id="ca-${c.id}" data-doc="${t.id}" data-field="cards.${i}.a" placeholder="Answer in plain words" style="min-height:64px">${esc(c.a)}</textarea>
+      </div>`).join("")}
+      <button data-act="add-card" data-doc="${t.id}">Add a card</button>
+    </section>
+    <section class="section">
+      <h2>Put it in a memory palace</h2>
+      <p class="small muted">Best for lists, sequences and steps. Each card's answer becomes the thing to remember at the next empty station.</p>
+      ${(t.cards || []).length ? `
+      <label class="field">Palace<select id="place-sel-${t.id}" data-ui="place" data-doc="${t.id}">
+        <option value="">Choose a palace…</option>${pls.map(p => `<option value="${p.id}" ${sel.pid === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}<option value="__new" ${sel.pid === "__new" ? "selected" : ""}>New palace for this topic</option></select></label>
+      <button data-act="place-cards" data-doc="${t.id}" ${sel.pid ? "" : "disabled"}>Place ${(t.cards || []).length} item${(t.cards || []).length === 1 ? "" : "s"}</button>` : `<p class="small muted">Add cards first.</p>`}
+    </section>
+    <hr class="rule">
+    <div class="row">
+      ${t.status === "done" ? `<button data-act="set" data-doc="${t.id}" data-field="status" data-v="active">Reopen topic</button>` : `<button class="btn-primary" data-act="finish" data-doc="${t.id}">Mark as understood</button>`}
+      <button class="btn-danger" data-act="del-topic" data-doc="${t.id}">${S.ui.confirm === t.id ? "Tap again to delete" : "Delete topic"}</button>
+    </div>
+  </div>`;
+}
+function viewTopic(t) {
+  const step = t.step || 0;
+  const body = [stepFrame, stepExplain, stepGaps, stepRefine, stepLock][step](t);
+  return `<a class="btn btn-ghost back" href="#learn">‹ Topics</a>
+  <header class="stack" style="gap:4px"><span class="eyebrow">${esc(MODES[t.mode]?.label || "")}</span><h1>${esc(t.title || "New session")}</h1></header>
+  <nav class="stepper" aria-label="Steps">${STEPS.map((s, i) => `<button data-act="step" data-doc="${t.id}" data-v="${i}" ${i === step ? 'aria-current="step"' : ""} class="${i < step ? "done" : ""}"><b>${s.n}</b>${s.label}</button>`).join("")}</nav>
+  ${body}
+  <div class="spread">
+    ${step > 0 ? `<button data-act="step" data-doc="${t.id}" data-v="${step - 1}">‹ ${STEPS[step - 1].label}</button>` : "<span></span>"}
+    ${step < 4 ? `<button class="btn-primary" data-act="step" data-doc="${t.id}" data-v="${step + 1}">${STEPS[step + 1].label} ›</button>` : ""}
+  </div>`;
+}
+
+/* palaces */
+function routeSVG(p) {
+  const L = p.loci || []; if (!L.length) return "";
+  const cols = 4, W = 360, cw = W / cols, rh = 74, rows = Math.ceil(L.length / cols);
+  const pts = L.map((l, i) => { const r = Math.floor(i / cols); let c = i % cols; if (r % 2) c = cols - 1 - c; return [cw * c + cw / 2, r * rh + 34]; });
+  let d = `M ${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    if (y0 === y1) d += ` L ${x1} ${y1}`;
+    else { const bx = x0 > W / 2 ? x0 + cw * 0.42 : x0 - cw * 0.42; d += ` C ${bx} ${y0}, ${bx} ${y1}, ${x1} ${y1}`; }
+  }
+  const trunc = s => { s = String(s || "–"); return s.length > 13 ? s.slice(0, 12) + "…" : s; };
+  return `<div class="route"><svg viewBox="-12 0 ${W + 24} ${rows * rh + 8}" role="img" aria-label="Route through ${L.length} stations">
+    <path class="path" d="${d}"/>
+    ${pts.map(([x, y], i) => { const empty = !(L[i].item || "").trim();
+      return `<circle class="node ${empty ? "empty" : ""}" cx="${x}" cy="${y}" r="13"/><text class="num ${empty ? "empty" : ""}" x="${x}" y="${y}">${i + 1}</text><text class="lbl" x="${x}" y="${y + 28}">${esc(trunc(L[i].spot))}</text>`; }).join("")}
+  </svg></div>`;
+}
+function viewPalaces() {
+  const pls = palaces().sort(byUpdated);
+  const np = S.ui.newPalace;
+  return `<h1>Memory palaces</h1>
+  <p class="muted">A route through a place you know by heart. Each stop holds one vivid image of something you want to remember.</p>
+  ${np ? `<div class="card stack">
+    <h2>New palace</h2>
+    <label class="field">Name<input type="text" id="np-name" placeholder="e.g. Childhood home"></label>
+    <label class="field">Which real place?<span class="hint">Somewhere you can walk through in your head without effort: your home, your commute, a school, a gym.</span><input type="text" id="np-place" placeholder="e.g. My apartment, from the front door to the balcony"></label>
+    <div class="stack"><span class="eyebrow">Start with</span>
+      <div class="row">
+        <button class="chip" data-act="np-create" data-v="home">15 home stations</button>
+        <button class="chip" data-act="np-create" data-v="blank">An empty route</button>
+        <button class="chip ai" data-act="np-create" data-v="ai">Stations suggested by Claude</button>
+      </div>
+      <span class="small muted">You can rename, reorder and add stations afterwards.</span>
+    </div>
+    <button class="btn-ghost" data-act="np-cancel">Cancel</button>
+  </div>` : `<button class="btn-primary" data-act="np-open">Build a new palace</button>`}
+  ${pls.length ? `<div class="list">${pls.map(palaceItem).join("")}</div>` : (!np ? `<div class="empty"><p>No palaces yet. Build one around your home, or load the example to see a finished one.</p><button data-act="examples">Load the examples</button></div>` : "")}
+  <details class="guide"><summary>Making images that stick</summary>
+    <ul>
+      <li><b>Exaggerate.</b> Make it huge, tiny, or far too many.</li>
+      <li><b>Make it move.</b> Exploding, spinning, dripping, chasing you.</li>
+      <li><b>Use every sense.</b> The smell, the noise, the texture, the temperature.</li>
+      <li><b>Make it absurd or funny.</b> Normal is forgettable.</li>
+      <li><b>Touch the station.</b> The image must interact with the spot, not float near it.</li>
+      <li><b>Sound-alikes help.</b> “Neptune” → a sea god's trident; “Avogadro” → an avocado.</li>
+    </ul>
+  </details>`;
+}
+function viewPalace(p) {
+  const L = p.loci || [];
+  const f = filledLoci(p).length;
+  const fill = S.ui.fill[p.id];
+  return `<a class="btn btn-ghost back" href="#palaces">‹ Palaces</a>
+  <div class="stack">
+    <input type="text" id="pn-${p.id}" data-doc="${p.id}" data-field="name" value="${esc(p.name)}" aria-label="Palace name" style="font-family:var(--f-display);font-size:1.5rem;font-weight:700;background:transparent;border-color:transparent;padding-inline:0">
+    <input type="text" id="pp-${p.id}" data-doc="${p.id}" data-field="place" value="${esc(p.place)}" placeholder="Which real place is this?" aria-label="Real place">
+  </div>
+  ${routeSVG(p)}
+  <div class="row">
+    <button class="btn-primary" data-act="walk" data-doc="${p.id}" ${f ? "" : "disabled"}>Walk the palace</button>
+    <span class="small muted">${f} of ${L.length} stations hold something${p.review?.due && f ? ` · next walk ${p.review.due <= today() ? "today" : shortDate(p.review.due + "T12:00")}` : ""}</span>
+  </div>
+  <div class="emsa"><span>exaggerate</span><span>move</span><span>smell, sound, touch</span><span>absurd</span><span>touch the station</span></div>
+  <section class="section">
+    <div class="spread"><h2>Stations</h2><div class="row">${aiBtn("stations-" + p.id, "stations", "Suggest stations", `data-doc="${p.id}"`, "btn-sm")}<button class="btn-sm" data-act="fill-open" data-doc="${p.id}">Fill from a list</button></div></div>
+    ${fill !== undefined ? `<div class="card stack"><label class="field">Paste a list, one item per line<span class="hint">Items go into empty stations in order. New stations are added if you run out.</span><textarea id="fill-${p.id}" data-ui="fill" data-doc="${p.id}">${esc(fill)}</textarea></label><div class="row"><button class="btn-primary" data-act="fill-go" data-doc="${p.id}">Place items</button><button class="btn-ghost" data-act="fill-cancel" data-doc="${p.id}">Cancel</button></div></div>` : ""}
+    ${L.map((l, i) => { const forge = S.ui.ai["forge-list-" + l.id]; const empty = !(l.item || "").trim();
+      return `<div class="locus">
+        <div class="n ${empty ? "empty" : ""}">${i + 1}</div>
+        <div class="fields">
+          <input type="text" id="ls-${l.id}" data-doc="${p.id}" data-field="loci.${i}.spot" value="${esc(l.spot)}" placeholder="Station (e.g. the fridge)" aria-label="Station">
+          <input type="text" id="li-${l.id}" data-doc="${p.id}" data-field="loci.${i}.item" value="${esc(l.item)}" placeholder="What to remember here" aria-label="Item to remember">
+          <textarea id="lm-${l.id}" data-doc="${p.id}" data-field="loci.${i}.image" placeholder="The vivid image: what you see, hear and smell at this spot" style="min-height:88px">${esc(l.image)}</textarea>
+          ${l.note ? `<span class="small muted">${esc(l.note)}</span>` : ""}
+          ${Array.isArray(forge) ? `<div class="forge">${forge.map((g, k) => `<button data-act="use-forge" data-doc="${p.id}" data-i="${i}" data-k="${k}">${esc(g)}</button>`).join("")}</div>` : ""}
+          <div class="tools">
+            ${aiBtn("forge-" + l.id, "forge", "Image ideas", `data-doc="${p.id}" data-i="${i}" ${empty || !l.spot ? "disabled" : ""}`, "btn-sm")}
+            <button class="btn-ghost btn-sm" data-act="mv" data-doc="${p.id}" data-i="${i}" data-v="-1" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+            <button class="btn-ghost btn-sm" data-act="mv" data-doc="${p.id}" data-i="${i}" data-v="1" ${i === L.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+            <button class="btn-ghost btn-sm btn-danger" data-act="del-locus" data-doc="${p.id}" data-i="${i}" aria-label="Remove station">Remove</button>
+          </div>
+        </div>
+      </div>`; }).join("")}
+    <button data-act="add-locus" data-doc="${p.id}">Add a station</button>
+  </section>
+  <button class="btn-danger" data-act="del-palace" data-doc="${p.id}">${S.ui.confirm === p.id ? "Tap again to delete this palace" : "Delete palace"}</button>`;
+}
+function viewWalk(p) {
+  const w = S.ui.walk;
+  if (!w || w.pid !== p.id) { startWalk(p); return viewWalk(p); }
+  const stops = w.order;
+  if (w.i >= stops.length) {
+    const got = w.results.filter(Boolean).length, score = stops.length ? got / stops.length : 0;
+    return `<a class="btn btn-ghost back" href="#${p.id}">‹ ${esc(p.name)}</a>
+    <div class="card walk"><div class="stack"><span class="eyebrow">Walk complete</span><div class="where">${got} of ${stops.length} remembered</div>
+      <p class="muted">${score >= 0.9 ? "Solid. The next walk is pushed further out." : score >= 0.6 ? "Getting there. Strengthen the images you missed: make them stranger." : "Rebuild the weak images, then walk again soon."}</p>
+      <p class="small muted">Next walk: ${p.review?.due === today() ? "today" : shortDate(p.review.due + "T12:00")}</p></div>
+      ${w.results.some(r => !r) ? `<div class="stack"><span class="eyebrow">Missed</span>${stops.map((idx, k) => !w.results[k] ? `<p><b>${esc(p.loci[idx].spot)}:</b> ${esc(p.loci[idx].item)}</p>` : "").join("")}</div>` : ""}
+      <div class="row"><button data-act="walk-again" data-doc="${p.id}">Walk again</button><a class="btn btn-primary" href="#${p.id}">Edit images</a></div></div>`;
+  }
+  const l = p.loci[stops[w.i]];
+  return `<div class="spread"><a class="btn btn-ghost back" href="#${p.id}">‹ ${esc(p.name)}</a><button class="chip btn-sm" data-act="walk-reverse" data-doc="${p.id}" aria-pressed="${!!w.reverse}">Backwards</button></div>
+  <div class="progress"><i style="width:${(w.i / stops.length) * 100}%"></i></div>
+  <div class="card walk">
+    <div class="stack"><span class="eyebrow">Station ${stops[w.i] + 1} of ${p.loci.length}${w.i > 0 ? ` · after ${esc(p.loci[stops[w.i - 1]].spot)}` : ""}</span>
+      <div class="where">${esc(l.spot || "Station " + (stops[w.i] + 1))}</div>
+      ${!w.revealed ? `<p class="hand muted" style="font-size:1.15rem">Picture yourself standing here. What's waiting for you?</p>` : `
+        <div class="what">${esc(l.item)}</div>
+        ${l.image ? `<p class="img">${esc(l.image)}</p>` : ""}
+        ${l.note ? `<p class="small muted">${esc(l.note)}</p>` : ""}`}
+    </div>
+    ${!w.revealed ? `<button class="btn-primary btn-block" data-act="walk-reveal">Reveal</button>` :
+      `<div class="grades" style="grid-template-columns:1fr 1fr"><button class="g-again" data-act="walk-mark" data-doc="${p.id}" data-v="0">Missed it</button><button class="g-easy" data-act="walk-mark" data-doc="${p.id}" data-v="1">Got it</button></div>`}
+  </div>`;
+}
+function startWalk(p, reverse) {
+  const order = (p.loci || []).map((l, i) => i).filter(i => (p.loci[i].item || "").trim());
+  if (reverse) order.reverse();
+  S.ui.walk = { pid: p.id, order, i: 0, revealed: false, results: [], reverse: !!reverse };
+}
+function finishWalk(p) {
+  const w = S.ui.walk, got = w.results.filter(Boolean).length, score = w.order.length ? got / w.order.length : 0;
+  const r = p.review || { ease: 2.5, reps: 0, interval: 0, history: [] };
+  schedule(r, score >= 0.95 ? 5 : score >= 0.75 ? 4 : score >= 0.5 ? 3 : 1);
+  r.history = [...(r.history || []), { at: new Date().toISOString(), score }].slice(-30);
+  p.review = r; touch(p);
+}
+
+/* review */
+function viewReview() {
+  const pal = duePalaces();
+  let rv = S.ui.review;
+  if (!rv) { rv = S.ui.review = { queue: dueCards(), i: 0, revealed: false, done: 0 }; }
+  const cur = rv.queue[rv.i];
+  const t = cur && S.items[cur.tid], c = t && (t.cards || []).find(x => x.id === cur.cid);
+  return `<h1>Review</h1>
+  ${pal.length ? `<section class="section"><h2>Palace walks due</h2><div class="list">${pal.map(p => `<a class="item" href="#walk-${p.id}"><div class="grow"><div class="title">${esc(p.name)}</div><div class="sub">${filledLoci(p).length} stations</div></div><span class="pill due">Walk</span></a>`).join("")}</div></section>` : ""}
+  <section class="section">
+    <div class="spread"><h2>Cards</h2><span class="small muted">${rv.done} reviewed · ${Math.max(0, rv.queue.length - rv.i)} left</span></div>
+    ${c ? `<div class="progress"><i style="width:${rv.queue.length ? (rv.i / rv.queue.length) * 100 : 0}%"></i></div>
+    <div class="card flash">
+      <div class="stack"><a class="eyebrow" href="#${t.id}" style="text-decoration:none">${esc(t.title)}</a><div class="q">${esc(c.q)}</div>
+        ${rv.revealed ? `<div class="a">${esc(c.a)}</div>` : `<p class="small muted">Answer out loud, in plain words, before you reveal.</p>`}</div>
+      ${!rv.revealed ? `<button class="btn-primary btn-block" data-act="rv-reveal">Show answer</button>` : `<div class="grades">
+        <button class="g-again" data-act="rv-grade" data-v="1">Again<small>${previewIvl(c, 1)}</small></button>
+        <button data-act="rv-grade" data-v="3">Hard<small>${previewIvl(c, 3)}</small></button>
+        <button data-act="rv-grade" data-v="4">Good<small>${previewIvl(c, 4)}</small></button>
+        <button class="g-easy" data-act="rv-grade" data-v="5">Easy<small>${previewIvl(c, 5)}</small></button></div>`}
+    </div>` : `<div class="empty"><h3>${rv.done ? "Done for today" : "Nothing due"}</h3><p>${rv.done ? `You reviewed ${rv.done} card${rv.done === 1 ? "" : "s"}. They'll come back when you're about to forget them.` : "Cards you write in step 4 of a session show up here when they're due."}</p>${dueCards().length ? `<button data-act="rv-restart">Review ${dueCards().length} more</button>` : `<a class="btn" href="#learn">Go to topics</a>`}</div>`}
+  </section>`;
+}
+
+/* ---------- router ---------- */
+function route() { return (location.hash || "#home").slice(1) || "home"; }
+let lastRoute = null;
+function render() {
+  pendingRender = false;
+  const r = route(), app = $("#app");
+  if (!S.ready) { app.innerHTML = `<div class="loading">Opening your notebook…</div>`; renderTabs(r); return; }
+  let html;
+  if (r === "learn") html = viewLearn();
+  else if (r === "palaces") html = viewPalaces();
+  else if (r === "review") html = viewReview();
+  else if (r.startsWith("t-") && S.items[r]) html = viewTopic(S.items[r]);
+  else if (r.startsWith("p-") && S.items[r]) html = viewPalace(S.items[r]);
+  else if (r.startsWith("walk-") && S.items[r.slice(5)]) html = viewWalk(S.items[r.slice(5)]);
+  else html = viewHome();
+  app.innerHTML = html;
+  renderTabs(r);
+  document.querySelectorAll(".mic").forEach(b => b.setAttribute("aria-pressed", String(S.micOn)));
+  if (r !== lastRoute) { window.scrollTo(0, 0); lastRoute = r; }
+}
+window.addEventListener("hashchange", () => {
+  const r = route();
+  if (r === "review") S.ui.review = null;
+  if (r.startsWith("walk-")) S.ui.walk = null;
+  S.ui.confirm = null;
+  render();
+});
+
+/* ---------- field binding ---------- */
+function setPath(obj, path, val) {
+  const ks = path.split("."); let o = obj;
+  for (let i = 0; i < ks.length - 1; i++) { o = o[ks[i]]; if (o == null) return; }
+  o[ks.at(-1)] = val;
+}
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset.ui === "fill") { S.ui.fill[el.dataset.doc] = el.value; return; }
+  const id = el.dataset.doc, field = el.dataset.field;
+  if (!id || !field || !S.items[id]) return;
+  const doc = S.items[id];
+  setPath(doc, field, el.value); touch(doc);
+  if (el.dataset.metrics) {
+    const m = $("#metrics-" + id), p = $("#preview-" + id);
+    if (m) m.innerHTML = metricsHTML(doc, el.value);
+    if (p) p.innerHTML = previewHTML(doc, el.value);
+  }
+  if (el.dataset.count) {
+    const n = words(el.value).length, c = $("#count-ol-" + id);
+    if (c) { c.textContent = `${n} / ${el.dataset.count} words`; c.classList.toggle("over", n > +el.dataset.count); }
+  }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.ui === "place") { S.ui.place[el.dataset.doc] = { pid: el.value }; render(); }
+  if (el.id === "import-file") importFile(el);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id?.startsWith("gap-in-")) { e.preventDefault(); act("add-gap-in", e.target.id.slice(7), {}); }
+});
+
+/* ---------- actions ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b || b.disabled) return;
+  const a = b.dataset.act;
+  if (a === "mic") { // must call start() synchronously inside the click
+    if (!S.mic) return;
+    if (S.micOn) { S.mic.stop().catch(() => {}); return; }
+    S.micTarget = b.dataset.target;
+    S.mic.start().catch(err => { if (err?.code === "not_granted") { S.mic = null; document.body.classList.remove("has-mic"); } });
+    return;
+  }
+  act(a, b.dataset.doc, b.dataset, b);
+});
+
+async function act(a, id, ds, btn) {
+  const doc = id ? S.items[id] : null;
+  if (a !== "del-topic" && a !== "del-palace") S.ui.confirm = null;
+  switch (a) {
+    case "new-topic": { const t = newTopic(ds.mode); location.hash = t.id; return; }
+    case "examples": loadExamples(); return;
+    case "step": doc.step = +ds.v; touch(doc); render(); window.scrollTo(0, 0); return;
+    case "set": doc[ds.field] = ds.v; touch(doc); render(); return;
+    case "conf": { const t = S.items[route()]; if (!t) return; t[ds.field] = +ds.v; touch(t); render(); return; }
+    case "draft": {
+      const a2 = analyze(doc.explanation);
+      if (!a2.words) { toast("Write something first"); return; }
+      doc.drafts = [...(doc.drafts || []), { text: doc.explanation, at: new Date().toISOString(), grade: a2.grade }].slice(-20);
+      touch(doc); toast(`Saved draft ${doc.drafts.length} · grade ${a2.grade.toFixed(1)}`); render(); return;
+    }
+    case "add-gap": addGap(doc, ds.v); render(); return;
+    case "add-gap-in": { const t = S.items[id], inp = $("#gap-in-" + id); if (!t || !inp?.value.trim()) return; addGap(t, inp.value.trim()); render(); $("#gap-in-" + id)?.focus(); return; }
+    case "del-gap": doc.gaps.splice(+ds.i, 1); touch(doc); render(); return;
+    case "toggle-gap": doc.gaps[+ds.i].resolved = !doc.gaps[+ds.i].resolved; touch(doc); render(); return;
+    case "critique":
+      if (words(doc.explanation).length < 15) { toast("Write a few sentences in step 1 first"); return; }
+      aiCritique(doc); return;
+    case "analogies": aiAnalogies(doc); return;
+    case "use-analogy": { const x = S.ui.ai["ana-list-" + id][+ds.i]; doc.analogy = `${x.analogy}\nWhere it breaks: ${x.breaksDown}`; touch(doc); render(); return; }
+    case "gen-cards":
+      if (words(doc.explanation).length < 15) { toast("Write your explanation first"); return; }
+      aiCards(doc); return;
+    case "add-card": doc.cards = [...(doc.cards || []), { id: rid("c"), q: "", a: "", due: today() }]; touch(doc); render(); return;
+    case "del-card": doc.cards.splice(+ds.i, 1); touch(doc); render(); return;
+    case "place-cards": placeCards(doc); return;
+    case "finish": doc.status = "done"; if (!doc.confAfter) doc.confAfter = 0; touch(doc); toast("Marked as understood"); render(); return;
+    case "del-topic": case "del-palace":
+      if (S.ui.confirm !== id) { S.ui.confirm = id; render(); return; }
+      delete S.items[id]; save(id, 0); S.ui.confirm = null; location.hash = a === "del-topic" ? "learn" : "palaces"; toast("Deleted"); return;
+    /* palaces */
+    case "np-open": S.ui.newPalace = true; render(); $("#np-name")?.focus(); return;
+    case "np-cancel": S.ui.newPalace = false; render(); return;
+    case "np-create": {
+      const name = $("#np-name")?.value.trim(), place = $("#np-place")?.value.trim();
+      if (ds.v === "ai" && !place) { toast("Describe the place first"); $("#np-place")?.focus(); return; }
+      const p = newPalace(name || place || "New palace", place, ds.v === "home" ? HOME_STATIONS : ds.v === "blank" ? ["", "", "", "", ""] : []);
+      S.ui.newPalace = false; location.hash = p.id;
+      if (ds.v === "ai") setTimeout(() => aiStations(p), 50);
+      return;
+    }
+    case "stations": aiStations(doc); return;
+    case "add-locus": doc.loci = [...(doc.loci || []), { id: rid("l"), spot: "", item: "", image: "" }]; touch(doc); render(); return;
+    case "del-locus": doc.loci.splice(+ds.i, 1); touch(doc); render(); return;
+    case "mv": { const i = +ds.i, j = i + +ds.v; [doc.loci[i], doc.loci[j]] = [doc.loci[j], doc.loci[i]]; touch(doc); render(); return; }
+    case "forge": aiForge(doc, doc.loci[+ds.i]); return;
+    case "use-forge": { const l = doc.loci[+ds.i]; l.image = S.ui.ai["forge-list-" + l.id][+ds.k]; delete S.ui.ai["forge-list-" + l.id]; touch(doc); render(); return; }
+    case "fill-open": S.ui.fill[id] = ""; render(); $("#fill-" + id)?.focus(); return;
+    case "fill-cancel": delete S.ui.fill[id]; render(); return;
+    case "fill-go": {
+      const lines = (S.ui.fill[id] || "").split("\n").map(s => s.trim()).filter(Boolean);
+      fillLoci(doc, lines.map(item => ({ item }))); delete S.ui.fill[id]; touch(doc); toast(`Placed ${lines.length} items`); render(); return;
+    }
+    case "walk": location.hash = "walk-" + id; return;
+    case "walk-reveal": S.ui.walk.revealed = true; render(); return;
+    case "walk-mark": {
+      const w = S.ui.walk; w.results.push(ds.v === "1"); w.i++; w.revealed = false;
+      if (w.i >= w.order.length) finishWalk(doc);
+      render(); return;
+    }
+    case "walk-again": startWalk(doc, S.ui.walk?.reverse); render(); return;
+    case "walk-reverse": startWalk(doc, !S.ui.walk?.reverse); render(); return;
+    /* review */
+    case "rv-reveal": S.ui.review.revealed = true; render(); return;
+    case "rv-grade": {
+      const rv = S.ui.review, cur = rv.queue[rv.i], t = S.items[cur.tid], c = t && t.cards.find(x => x.id === cur.cid);
+      if (c) { schedule(c, +ds.v); touch(t); if (+ds.v < 3) rv.queue.push(cur); }
+      rv.i++; rv.done++; rv.revealed = false; render(); return;
+    }
+    case "rv-restart": S.ui.review = null; render(); return;
+    /* backup */
+    case "export": {
+      try { await S.dl.save({ filename: `feynman-loci-backup-${today()}.json`, data: JSON.stringify(Object.values(S.items), null, 2) }); toast("Backup saved"); }
+      catch (e) { if (e?.code !== "declined") { S.ui.exportText = JSON.stringify(Object.values(S.items), null, 2); render(); } }
+      return;
+    }
+    case "export-text": S.ui.exportText = S.ui.exportText ? null : JSON.stringify(Object.values(S.items), null, 2); render(); return;
+    case "copy-export": {
+      const ta = $("#export-text");
+      try { await navigator.clipboard.writeText(ta.value); toast("Copied"); } catch { ta.select(); toast("Selected. Use Copy from the menu."); }
+      return;
+    }
+    case "import": $("#import-file").click(); return;
+  }
+}
+function addGap(t, text) {
+  if (!text) return;
+  t.gaps = t.gaps || [];
+  if (t.gaps.some(g => g.text.toLowerCase() === text.toLowerCase())) return;
+  t.gaps.push({ id: rid("g"), text, answer: "", source: "", resolved: false }); touch(t);
+}
+function fillLoci(p, entries) {
+  p.loci = p.loci || [];
+  let k = 0;
+  for (const l of p.loci) { if (k >= entries.length) break; if (!(l.item || "").trim()) { Object.assign(l, entries[k]); k++; } }
+  for (; k < entries.length; k++) p.loci.push({ id: rid("l"), spot: "", image: "", ...entries[k] });
+}
+function placeCards(t) {
+  const sel = S.ui.place[t.id]; if (!sel?.pid) return;
+  let p = sel.pid === "__new" ? newPalace((t.title || "Topic") + " palace", "", HOME_STATIONS.slice(0, Math.max(5, t.cards.length))) : S.items[sel.pid];
+  if (!p) return;
+  fillLoci(p, (t.cards || []).filter(c => c.a).map(c => ({ item: c.a.length > 80 ? c.a.slice(0, 78) + "…" : c.a, note: c.q, topicId: t.id })));
+  touch(p); delete S.ui.place[t.id];
+  toast(`Placed in ${p.name}`); location.hash = p.id;
+}
+function importFile(input) {
+  const f = input.files?.[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const arr = JSON.parse(r.result); let n = 0;
+      for (const d of Array.isArray(arr) ? arr : Object.values(arr)) {
+        if (d && typeof d === "object" && /^[tp]-[A-Za-z0-9-]+$/.test(d.id || "") && (d.kind === "topic" || d.kind === "palace")) { S.items[d.id] = d; save(d.id, 0); n++; }
+      }
+      toast(n ? `Imported ${n} item${n === 1 ? "" : "s"}` : "No topics or palaces found in that file"); render();
+    } catch { toast("That file isn't a Feynman Loci backup"); }
+    input.value = "";
+  };
+  r.readAsText(f);
+}
+
+render();
+boot();
+</script>
