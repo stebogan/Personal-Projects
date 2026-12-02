@@ -1,0 +1,108 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.ww2.legion": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.rifleman",
+            "Texture.officer",
+            "Texture.gunner",
+            "Texture.miner"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[q.property('ww2:role')]"
+      ]
+    },
+    "controller.render.ww2.ally": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.rifleman",
+            "Texture.gunner",
+            "Texture.medic"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[q.property('ww2:role')]"
+      ]
+    },
+    "controller.render.ww2.faction": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.allied",
+            "Texture.legion"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[q.property('ww2:faction')]"
+      ]
+    },
+    "controller.render.ww2.simple": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    },
+    "controller.render.ww2.marker": {
+      "arrays": {
+        "textures": {
+          "Array.icons": [
+            "Texture.player",
+            "Texture.squad",
+            "Texture.raid",
+            "Texture.outpost_enemy",
+            "Texture.outpost_allied",
+            "Texture.outpost_known",
+            "Texture.capital",
+            "Texture.plane_allied",
+            "Texture.plane_enemy",
+            "Texture.radar_allied",
+            "Texture.radar_enemy",
+            "Texture.nuke_bomber",
+            "Texture.compound"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.icons[q.property('ww2:icon')]"
+      ],
+      "light_color_multiplier": 1.0,
+      "ignore_lighting": true
+    }
+  }
+}

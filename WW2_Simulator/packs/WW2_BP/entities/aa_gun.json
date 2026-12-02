@@ -1,0 +1,173 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "ww2:aa_gun",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "ww2:faction": {
+          "type": "int",
+          "range": [
+            0,
+            1
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "ww2:allied": {
+        "minecraft:type_family": {
+          "family": [
+            "ww2_turret",
+            "ww2_aa",
+            "ww2_ally",
+            "inanimate"
+          ]
+        },
+        "minecraft:rideable": {
+          "seat_count": 1,
+          "family_types": [
+            "player",
+            "ww2_ally_gunner"
+          ],
+          "interact_text": "action.interact.ww2_man",
+          "pull_in_entities": false,
+          "seats": {
+            "position": [
+              0.0,
+              0.75,
+              -0.55
+            ]
+          }
+        }
+      },
+      "ww2:legion": {
+        "minecraft:type_family": {
+          "family": [
+            "ww2_turret",
+            "ww2_aa",
+            "ww2_legion",
+            "inanimate"
+          ]
+        },
+        "minecraft:rideable": {
+          "seat_count": 1,
+          "family_types": [
+            "player",
+            "ww2_legion_gunner"
+          ],
+          "interact_text": "action.interact.ww2_man",
+          "pull_in_entities": false,
+          "seats": {
+            "position": [
+              0.0,
+              0.75,
+              -0.55
+            ]
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "ww2_turret",
+          "ww2_aa",
+          "inanimate"
+        ]
+      },
+      "minecraft:health": {
+        "value": 90,
+        "max": 90
+      },
+      "minecraft:collision_box": {
+        "width": 1.4,
+        "height": 1.2
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:movement": {
+        "value": 0.0
+      },
+      "minecraft:persistent": {},
+      "minecraft:fire_immune": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:rideable": {
+        "seat_count": 1,
+        "family_types": [
+          "player",
+          "ww2_ally_gunner"
+        ],
+        "interact_text": "action.interact.ww2_man",
+        "pull_in_entities": false,
+        "seats": {
+          "position": [
+            0.0,
+            0.75,
+            -0.55
+          ],
+          "lock_rider_rotation": 0
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "ww2:allied"
+          ]
+        }
+      },
+      "ww2:set_allied": {
+        "remove": {
+          "component_groups": [
+            "ww2:legion"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "ww2:allied"
+          ]
+        },
+        "set_property": {
+          "ww2:faction": 0
+        }
+      },
+      "ww2:set_legion": {
+        "remove": {
+          "component_groups": [
+            "ww2:allied"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "ww2:legion"
+          ]
+        },
+        "set_property": {
+          "ww2:faction": 1
+        }
+      }
+    }
+  }
+}

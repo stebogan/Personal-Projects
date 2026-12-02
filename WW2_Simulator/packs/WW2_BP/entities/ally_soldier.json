@@ -1,0 +1,355 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "ww2:ally_soldier",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "ww2:role": {
+          "type": "int",
+          "range": [
+            0,
+            2
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "ww2:order": {
+          "type": "int",
+          "range": [
+            0,
+            2
+          ],
+          "default": 0,
+          "client_sync": false
+        }
+      }
+    },
+    "component_groups": {
+      "ww2:rifleman": {
+        "minecraft:behavior.ranged_attack": {
+          "priority": 4,
+          "attack_interval_min": 1.4,
+          "attack_interval_max": 2.6,
+          "attack_radius": 22
+        }
+      },
+      "ww2:gunner": {
+        "minecraft:behavior.ranged_attack": {
+          "priority": 4,
+          "attack_interval_min": 1.8,
+          "attack_interval_max": 3.0,
+          "attack_radius": 18
+        },
+        "minecraft:type_family": {
+          "family": [
+            "ww2_ally",
+            "ww2_ally_soldier",
+            "ww2_ally_gunner",
+            "mob"
+          ]
+        }
+      },
+      "ww2:medic": {
+        "minecraft:behavior.ranged_attack": {
+          "priority": 4,
+          "attack_interval_min": 2.2,
+          "attack_interval_max": 3.5,
+          "attack_radius": 14
+        }
+      },
+      "ww2:tamed": {
+        "minecraft:is_tamed": {}
+      },
+      "ww2:follow": {
+        "minecraft:behavior.follow_owner": {
+          "priority": 5,
+          "speed_multiplier": 1.1,
+          "start_distance": 8,
+          "stop_distance": 3
+        }
+      },
+      "ww2:hold": {
+        "minecraft:behavior.random_look_around": {
+          "priority": 9
+        }
+      },
+      "ww2:man": {
+        "minecraft:behavior.find_mount": {
+          "priority": 2,
+          "within_radius": 24,
+          "start_delay": 5,
+          "max_failed_attempts": 40,
+          "avoid_water": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "ww2_ally",
+          "ww2_ally_soldier",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 30,
+        "max": 30
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.9
+      },
+      "minecraft:movement": {
+        "value": 0.33
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "avoid_water": true,
+        "can_open_doors": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:can_climb": {},
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:nameable": {},
+      "minecraft:persistent": {},
+      "minecraft:follow_range": {
+        "value": 48,
+        "max": 48
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 8,
+        "look_distance": 8
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 9
+      },
+      "minecraft:shooter": {
+        "def": "ww2:bullet"
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "on_damage": {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "operator": "==",
+                "value": "player"
+              }
+            },
+            "deals_damage": "no"
+          },
+          {
+            "on_damage": {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "operator": "==",
+                "value": "ww2_ally"
+              }
+            },
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fall",
+            "deals_damage": "yes",
+            "damage_multiplier": 0.5
+          }
+        ]
+      },
+      "minecraft:tameable": {
+        "probability": 0.0,
+        "tame_items": [
+          "minecraft:structure_void"
+        ],
+        "tame_event": {
+          "event": "ww2:on_tame",
+          "target": "self"
+        }
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1,
+        "entity_types": {
+          "filters": {
+            "test": "is_family",
+            "subject": "other",
+            "operator": "==",
+            "value": "ww2_legion"
+          },
+          "max_dist": 48
+        }
+      },
+      "minecraft:behavior.owner_hurt_by_target": {
+        "priority": 1
+      },
+      "minecraft:behavior.owner_hurt_target": {
+        "priority": 2
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 3,
+        "must_see": true,
+        "reselect_targets": true,
+        "within_radius": 28,
+        "entity_types": [
+          {
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "==",
+                  "value": "ww2_legion"
+                }
+              ]
+            },
+            "max_dist": 28
+          }
+        ]
+      },
+      "minecraft:equipment": {
+        "table": "loot_tables/ww2/ally_gear.json"
+      },
+      "minecraft:healable": {
+        "items": [
+          {
+            "item": "minecraft:bread",
+            "heal_amount": 6
+          },
+          {
+            "item": "minecraft:cooked_beef",
+            "heal_amount": 8
+          }
+        ]
+      }
+    },
+    "events": {
+      "ww2:as_rifleman": {
+        "remove": {
+          "component_groups": [
+            "ww2:gunner",
+            "ww2:medic"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "ww2:rifleman"
+          ]
+        },
+        "set_property": {
+          "ww2:role": 0
+        }
+      },
+      "ww2:as_gunner": {
+        "remove": {
+          "component_groups": [
+            "ww2:rifleman",
+            "ww2:medic"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "ww2:gunner"
+          ]
+        },
+        "set_property": {
+          "ww2:role": 1
+        }
+      },
+      "ww2:as_medic": {
+        "remove": {
+          "component_groups": [
+            "ww2:rifleman",
+            "ww2:gunner"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "ww2:medic"
+          ]
+        },
+        "set_property": {
+          "ww2:role": 2
+        }
+      },
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "ww2:rifleman",
+            "ww2:follow"
+          ]
+        }
+      },
+      "ww2:on_tame": {
+        "add": {
+          "component_groups": [
+            "ww2:tamed"
+          ]
+        }
+      },
+      "ww2:order_follow": {
+        "remove": {
+          "component_groups": [
+            "ww2:hold",
+            "ww2:man"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "ww2:follow"
+          ]
+        },
+        "set_property": {
+          "ww2:order": 0
+        }
+      },
+      "ww2:order_hold": {
+        "remove": {
+          "component_groups": [
+            "ww2:follow",
+            "ww2:man"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "ww2:hold"
+          ]
+        },
+        "set_property": {
+          "ww2:order": 1
+        }
+      },
+      "ww2:order_man": {
+        "remove": {
+          "component_groups": [
+            "ww2:follow",
+            "ww2:hold"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "ww2:man"
+          ]
+        },
+        "set_property": {
+          "ww2:order": 2
+        }
+      }
+    }
+  }
+}

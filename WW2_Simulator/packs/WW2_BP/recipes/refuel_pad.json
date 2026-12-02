@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ww2:refuel_pad"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "YBY"
+    ],
+    "key": {
+      "Y": {
+        "item": "minecraft:yellow_concrete"
+      },
+      "B": {
+        "item": "minecraft:iron_block"
+      }
+    },
+    "result": {
+      "item": "ww2:refuel_pad",
+      "count": 1
+    }
+  }
+}

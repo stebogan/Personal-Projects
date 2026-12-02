@@ -1,0 +1,20 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "WW2 Simulator (Resources)",
+    "description": "Textures, models and text for the WW2 Simulator add-on.",
+    "uuid": "64f438f9-c140-4fb1-a476-2d433be8b453",
+    "version": [0, 1, 0],
+    "min_engine_version": [1, 26, 10]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "e7580ee1-889e-4698-b9a5-a006cb75d6af",
+      "version": [0, 1, 0]
+    }
+  ],
+  "dependencies": [
+    { "uuid": "352a7d93-fd9b-4a0a-ba59-9b3bddfcf866", "version": [0, 1, 0] }
+  ]
+}

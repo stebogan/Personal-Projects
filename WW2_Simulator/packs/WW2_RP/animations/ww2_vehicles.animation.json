@@ -1,0 +1,32 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ww2.marker.scale": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "scale": "0.5 + q.property('ww2:size') * 0.35"
+        }
+      }
+    },
+    "animation.ww2.prop.spin": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            0,
+            0,
+            "q.anim_time * 1440"
+          ]
+        },
+        "prop2": {
+          "rotation": [
+            0,
+            0,
+            "q.anim_time * -1440"
+          ]
+        }
+      }
+    }
+  }
+}

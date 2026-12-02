@@ -1,0 +1,25 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ww2:sentry",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "allied": "textures/entity/ww2/palette_allied",
+        "legion": "textures/entity/ww2/palette_legion"
+      },
+      "geometry": {
+        "default": "geometry.ww2.sentry"
+      },
+      "render_controllers": [
+        "controller.render.ww2.faction"
+      ],
+      "spawn_egg": {
+        "base_color": "#7a7a7a",
+        "overlay_color": "#3c5aa0"
+      }
+    }
+  }
+}

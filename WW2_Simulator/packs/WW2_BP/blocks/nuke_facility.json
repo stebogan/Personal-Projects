@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ww2:nuke_facility",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.ww2:nuke_facility.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ww2_nukefac_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "ww2_nukefac_top",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:light_emission": 12,
+      "minecraft:loot": "loot_tables/ww2/empty.json",
+      "ww2:machine": {}
+    }
+  }
+}

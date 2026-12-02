@@ -1,0 +1,91 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ww2.humanoid.look": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "relative_to": {
+            "rotation": "entity"
+          },
+          "rotation": [
+            "q.target_x_rotation",
+            "q.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.ww2.humanoid.walk": {
+      "loop": true,
+      "bones": {
+        "leftLeg": {
+          "rotation": [
+            "-v.tcos0 * 1.4",
+            0,
+            0
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            "v.tcos0 * 1.4",
+            0,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "v.tcos0 * 0.8",
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            "-v.tcos0 * 0.8",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.ww2.humanoid.aim": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "-85 + q.target_x_rotation",
+            "-10 + q.target_y_rotation",
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "-85 + q.target_x_rotation",
+            "35 + q.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.ww2.humanoid.ride": {
+      "loop": true,
+      "bones": {
+        "rightLeg": {
+          "rotation": [
+            -80,
+            15,
+            0
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            -80,
+            -15,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

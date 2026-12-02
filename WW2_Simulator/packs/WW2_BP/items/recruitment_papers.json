@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ww2:recruitment_papers",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ww2_recruitment_papers",
+      "minecraft:display_name": {
+        "value": "Recruitment Papers (use on villager)"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

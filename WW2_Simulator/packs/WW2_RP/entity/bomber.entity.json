@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ww2:bomber",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "allied": "textures/entity/ww2/palette_allied",
+        "legion": "textures/entity/ww2/palette_legion"
+      },
+      "geometry": {
+        "default": "geometry.ww2.bomber"
+      },
+      "render_controllers": [
+        "controller.render.ww2.faction"
+      ],
+      "scripts": {
+        "animate": [
+          {
+            "spin": "q.has_rider || q.is_moving"
+          }
+        ]
+      },
+      "animations": {
+        "spin": "animation.ww2.prop.spin"
+      },
+      "spawn_egg": {
+        "base_color": "#626e3e",
+        "overlay_color": "#e6c83c"
+      }
+    }
+  }
+}

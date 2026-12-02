@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ww2:fuel_still",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.ww2:fuel_still.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ww2_machine_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "ww2_still_top",
+          "render_method": "opaque"
+        },
+        "north": {
+          "texture": "ww2_still_front",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 20
+      },
+      "ww2:machine": {}
+    }
+  }
+}

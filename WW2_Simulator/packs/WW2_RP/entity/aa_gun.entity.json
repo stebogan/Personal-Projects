@@ -1,0 +1,25 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ww2:aa_gun",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "allied": "textures/entity/ww2/palette_allied",
+        "legion": "textures/entity/ww2/palette_legion"
+      },
+      "geometry": {
+        "default": "geometry.ww2.aa_gun"
+      },
+      "render_controllers": [
+        "controller.render.ww2.faction"
+      ],
+      "spawn_egg": {
+        "base_color": "#7a7a7a",
+        "overlay_color": "#e6c83c"
+      }
+    }
+  }
+}

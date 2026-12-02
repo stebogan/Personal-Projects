@@ -1,0 +1,84 @@
+{
+  "resource_pack_name": "ww2",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "ww2_bolt_rifle": {
+      "textures": "textures/items/bolt_rifle"
+    },
+    "ww2_pistol": {
+      "textures": "textures/items/pistol"
+    },
+    "ww2_semi_rifle": {
+      "textures": "textures/items/semi_rifle"
+    },
+    "ww2_scoped_ar": {
+      "textures": "textures/items/scoped_ar"
+    },
+    "ww2_grenade": {
+      "textures": "textures/items/grenade"
+    },
+    "ww2_satchel_charge": {
+      "textures": "textures/items/satchel_charge"
+    },
+    "ww2_rifle_round": {
+      "textures": "textures/items/rifle_round"
+    },
+    "ww2_mg_belt": {
+      "textures": "textures/items/mg_belt"
+    },
+    "ww2_aa_shell": {
+      "textures": "textures/items/aa_shell"
+    },
+    "ww2_aircraft_bomb": {
+      "textures": "textures/items/aircraft_bomb"
+    },
+    "ww2_plane_fuel": {
+      "textures": "textures/items/plane_fuel"
+    },
+    "ww2_raw_uranium": {
+      "textures": "textures/items/raw_uranium"
+    },
+    "ww2_uranium_dust": {
+      "textures": "textures/items/uranium_dust"
+    },
+    "ww2_enriched_uranium": {
+      "textures": "textures/items/enriched_uranium"
+    },
+    "ww2_bomb_core": {
+      "textures": "textures/items/bomb_core"
+    },
+    "ww2_bomb_casing": {
+      "textures": "textures/items/bomb_casing"
+    },
+    "ww2_nuke": {
+      "textures": "textures/items/nuke"
+    },
+    "ww2_hazmat_helmet": {
+      "textures": "textures/items/hazmat_helmet"
+    },
+    "ww2_hazmat_chest": {
+      "textures": "textures/items/hazmat_chest"
+    },
+    "ww2_hazmat_legs": {
+      "textures": "textures/items/hazmat_legs"
+    },
+    "ww2_hazmat_boots": {
+      "textures": "textures/items/hazmat_boots"
+    },
+    "ww2_recruitment_papers": {
+      "textures": "textures/items/recruitment_papers"
+    },
+    "ww2_whistle": {
+      "textures": "textures/items/whistle"
+    },
+    "ww2_sentry_kit": {
+      "textures": "textures/items/sentry_kit"
+    },
+    "ww2_aa_kit": {
+      "textures": "textures/items/aa_kit"
+    },
+    "ww2_debug_tool": {
+      "textures": "textures/items/debug_tool"
+    }
+  }
+}

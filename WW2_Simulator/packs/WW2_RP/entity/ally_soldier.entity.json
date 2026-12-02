@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ww2:ally_soldier",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "rifleman": "textures/entity/ww2/ally_rifleman",
+        "gunner": "textures/entity/ww2/ally_gunner",
+        "medic": "textures/entity/ww2/ally_medic"
+      },
+      "geometry": {
+        "default": "geometry.ww2.humanoid"
+      },
+      "render_controllers": [
+        "controller.render.ww2.ally"
+      ],
+      "scripts": {
+        "pre_animation": [
+          "v.tcos0 = (Math.cos(q.modified_distance_moved * 38.17) * q.modified_move_speed / 1.0) * 57.3;"
+        ],
+        "animate": [
+          "look",
+          {
+            "walk": "!q.is_riding"
+          },
+          {
+            "aim": "q.has_target || q.is_riding"
+          },
+          {
+            "ride": "q.is_riding"
+          }
+        ]
+      },
+      "animations": {
+        "look": "animation.ww2.humanoid.look",
+        "walk": "animation.ww2.humanoid.walk",
+        "aim": "animation.ww2.humanoid.aim",
+        "ride": "animation.ww2.humanoid.ride"
+      },
+      "spawn_egg": {
+        "base_color": "#6e703c",
+        "overlay_color": "#3c5aa0"
+      },
+      "enable_attachables": true
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ww2:plane_fuel",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ww2_plane_fuel",
+      "minecraft:display_name": {
+        "value": "Plane Fuel"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

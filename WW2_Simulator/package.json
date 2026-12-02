@@ -1,0 +1,19 @@
+{
+  "name": "ww2-simulator-addon",
+  "private": true,
+  "version": "0.1.0",
+  "description": "WW2 Simulator - Minecraft Bedrock add-on (behavior + resource pack)",
+  "scripts": {
+    "gen": "python3 tools/gen_content.py",
+    "check": "tsc -p jsconfig.json",
+    "validate": "python3 tools/validate.py",
+    "package": "python3 tools/package.py",
+    "smoke": "node --no-warnings --import ./tools/smoke/register.mjs tools/smoke/run.mjs",
+    "check:all": "npm run check && npm run validate && npm run smoke"
+  },
+  "devDependencies": {
+    "@minecraft/server": "2.6.0",
+    "@minecraft/server-ui": "2.0.0",
+    "typescript": "^5.9.0"
+  }
+}

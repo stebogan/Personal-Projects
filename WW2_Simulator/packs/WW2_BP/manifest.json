@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "WW2 Simulator (Behavior)",
+    "description": "Co-op WW2-style war sim: defend the compound, race the Grey Legion to the bomb.",
+    "uuid": "352a7d93-fd9b-4a0a-ba59-9b3bddfcf866",
+    "version": [0, 1, 0],
+    "min_engine_version": [1, 26, 10]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "7237f474-9e91-4d38-aeb8-8df20adf85b2",
+      "version": [0, 1, 0]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "fc0f1fae-ab0d-4052-af35-5d686078c0fd",
+      "entry": "scripts/main.js",
+      "version": [0, 1, 0]
+    }
+  ],
+  "dependencies": [
+    { "module_name": "@minecraft/server", "version": "2.6.0" },
+    { "module_name": "@minecraft/server-ui", "version": "2.0.0" },
+    { "uuid": "64f438f9-c140-4fb1-a476-2d433be8b453", "version": [0, 1, 0] }
+  ]
+}

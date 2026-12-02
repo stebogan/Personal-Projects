@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ww2:grenade",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ww2_grenade",
+      "minecraft:display_name": {
+        "value": "Grenade"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:throwable": {
+        "do_swing_animation": true,
+        "launch_power_scale": 1.0,
+        "max_launch_power": 1.3
+      },
+      "minecraft:projectile": {
+        "projectile_entity": "ww2:grenade_projectile"
+      }
+    }
+  }
+}

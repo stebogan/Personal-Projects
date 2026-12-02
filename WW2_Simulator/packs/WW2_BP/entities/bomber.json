@@ -1,0 +1,128 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "ww2:bomber",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "ww2:faction": {
+          "type": "int",
+          "range": [
+            0,
+            1
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "ww2:airborne": {
+        "minecraft:physics": {
+          "has_gravity": false
+        }
+      },
+      "ww2:grounded": {
+        "minecraft:physics": {
+          "has_gravity": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "ww2_plane",
+          "inanimate"
+        ]
+      },
+      "minecraft:health": {
+        "value": 100,
+        "max": 100
+      },
+      "minecraft:collision_box": {
+        "width": 2.5,
+        "height": 1.4
+      },
+      "minecraft:physics": {
+        "has_gravity": true
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:persistent": {},
+      "minecraft:fire_immune": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fly_into_wall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:rideable": {
+        "seat_count": 1,
+        "family_types": [
+          "player"
+        ],
+        "interact_text": "action.interact.ww2_fly",
+        "pull_in_entities": false,
+        "seats": {
+          "position": [
+            0.0,
+            0.7,
+            0.2
+          ]
+        }
+      }
+    },
+    "events": {
+      "ww2:takeoff": {
+        "remove": {
+          "component_groups": [
+            "ww2:grounded"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "ww2:airborne"
+          ]
+        }
+      },
+      "ww2:land": {
+        "remove": {
+          "component_groups": [
+            "ww2:airborne"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "ww2:grounded"
+          ]
+        }
+      },
+      "ww2:set_allied": {
+        "set_property": {
+          "ww2:faction": 0
+        }
+      },
+      "ww2:set_legion": {
+        "set_property": {
+          "ww2:faction": 1
+        }
+      }
+    }
+  }
+}

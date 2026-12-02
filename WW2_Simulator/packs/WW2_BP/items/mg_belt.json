@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ww2:mg_belt",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ww2_mg_belt",
+      "minecraft:display_name": {
+        "value": "Machine-Gun Belt"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "format_version": "1.21.40",
+  "ww2:uranium_ore": {
+    "sound": "stone"
+  },
+  "ww2:deepslate_uranium_ore": {
+    "sound": "stone"
+  },
+  "ww2:spawn_beacon": {
+    "sound": "stone"
+  },
+  "ww2:crusher": {
+    "sound": "metal"
+  },
+  "ww2:centrifuge": {
+    "sound": "metal"
+  },
+  "ww2:fuel_still": {
+    "sound": "metal"
+  },
+  "ww2:bomb_bay": {
+    "sound": "metal"
+  },
+  "ww2:refinery_core": {
+    "sound": "stone"
+  },
+  "ww2:radar": {
+    "sound": "metal"
+  },
+  "ww2:capture_flag": {
+    "sound": "metal"
+  },
+  "ww2:weapon_rack": {
+    "sound": "metal"
+  },
+  "ww2:weapon_rack_empty": {
+    "sound": "metal"
+  },
+  "ww2:war_room_console": {
+    "sound": "metal"
+  },
+  "ww2:hangar_console": {
+    "sound": "metal"
+  },
+  "ww2:refuel_pad": {
+    "sound": "metal"
+  },
+  "ww2:satchel_block": {
+    "sound": "metal"
+  },
+  "ww2:nuke_facility": {
+    "sound": "metal"
+  },
+  "ww2:sandbags": {
+    "sound": "sand"
+  }
+}

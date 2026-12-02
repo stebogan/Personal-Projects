@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ww2:bullet",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/ww2/projectiles"
+      },
+      "geometry": {
+        "default": "geometry.ww2.bullet"
+      },
+      "render_controllers": [
+        "controller.render.ww2.simple"
+      ]
+    }
+  }
+}

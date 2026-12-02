@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ww2:grenade_projectile",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/ww2/projectiles"
+      },
+      "geometry": {
+        "default": "geometry.ww2.grenade"
+      },
+      "render_controllers": [
+        "controller.render.ww2.simple"
+      ]
+    }
+  }
+}

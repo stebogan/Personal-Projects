@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ww2:bomb_core"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "EEE",
+      "EBE",
+      "EEE"
+    ],
+    "key": {
+      "E": {
+        "item": "ww2:enriched_uranium"
+      },
+      "B": {
+        "item": "minecraft:iron_block"
+      }
+    },
+    "result": {
+      "item": "ww2:bomb_core",
+      "count": 1
+    }
+  }
+}

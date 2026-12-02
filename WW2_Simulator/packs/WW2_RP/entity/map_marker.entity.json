@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ww2:map_marker",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "player": "textures/entity/ww2/markers/player",
+        "squad": "textures/entity/ww2/markers/squad",
+        "raid": "textures/entity/ww2/markers/raid",
+        "outpost_enemy": "textures/entity/ww2/markers/outpost_enemy",
+        "outpost_allied": "textures/entity/ww2/markers/outpost_allied",
+        "outpost_known": "textures/entity/ww2/markers/outpost_known",
+        "capital": "textures/entity/ww2/markers/capital",
+        "plane_allied": "textures/entity/ww2/markers/plane_allied",
+        "plane_enemy": "textures/entity/ww2/markers/plane_enemy",
+        "radar_allied": "textures/entity/ww2/markers/radar_allied",
+        "radar_enemy": "textures/entity/ww2/markers/radar_enemy",
+        "nuke_bomber": "textures/entity/ww2/markers/nuke_bomber",
+        "compound": "textures/entity/ww2/markers/compound"
+      },
+      "geometry": {
+        "default": "geometry.ww2.marker"
+      },
+      "render_controllers": [
+        "controller.render.ww2.marker"
+      ],
+      "scripts": {
+        "animate": [
+          "scale"
+        ]
+      },
+      "animations": {
+        "scale": "animation.ww2.marker.scale"
+      }
+    }
+  }
+}

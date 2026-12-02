@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ww2:nuke_bomber",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/ww2/palette_nuke"
+      },
+      "geometry": {
+        "default": "geometry.ww2.bomber"
+      },
+      "render_controllers": [
+        "controller.render.ww2.simple"
+      ],
+      "scripts": {
+        "animate": [
+          "spin"
+        ]
+      },
+      "animations": {
+        "spin": "animation.ww2.prop.spin"
+      },
+      "spawn_egg": {
+        "base_color": "#3c3c40",
+        "overlay_color": "#e6cd3c"
+      }
+    }
+  }
+}

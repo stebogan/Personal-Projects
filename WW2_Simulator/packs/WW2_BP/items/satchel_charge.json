@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ww2:satchel_charge",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ww2_satchel_charge",
+      "minecraft:display_name": {
+        "value": "Satchel Charge (place on target)"
+      },
+      "minecraft:max_stack_size": 8,
+      "minecraft:block_placer": {
+        "block": "ww2:satchel_block"
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ww2:debug_tool",
+      "menu_category": {
+        "category": "none",
+        "is_hidden_in_commands": false
+      }
+    },
+    "components": {
+      "minecraft:icon": "ww2_debug_tool",
+      "minecraft:display_name": {
+        "value": "WW2 Debug Menu (operators)"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

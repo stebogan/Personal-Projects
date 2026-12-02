@@ -1,0 +1,51 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ww2:legion",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "rifleman": "textures/entity/ww2/legion_rifleman",
+        "officer": "textures/entity/ww2/legion_officer",
+        "gunner": "textures/entity/ww2/legion_gunner",
+        "miner": "textures/entity/ww2/legion_miner"
+      },
+      "geometry": {
+        "default": "geometry.ww2.humanoid"
+      },
+      "render_controllers": [
+        "controller.render.ww2.legion"
+      ],
+      "scripts": {
+        "pre_animation": [
+          "v.tcos0 = (Math.cos(q.modified_distance_moved * 38.17) * q.modified_move_speed / 1.0) * 57.3;"
+        ],
+        "animate": [
+          "look",
+          {
+            "walk": "!q.is_riding"
+          },
+          {
+            "aim": "q.has_target || q.is_riding"
+          },
+          {
+            "ride": "q.is_riding"
+          }
+        ]
+      },
+      "animations": {
+        "look": "animation.ww2.humanoid.look",
+        "walk": "animation.ww2.humanoid.walk",
+        "aim": "animation.ww2.humanoid.aim",
+        "ride": "animation.ww2.humanoid.ride"
+      },
+      "spawn_egg": {
+        "base_color": "#696e6c",
+        "overlay_color": "#962020"
+      },
+      "enable_attachables": true
+    }
+  }
+}

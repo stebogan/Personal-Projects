@@ -1,0 +1,101 @@
+{
+  "resource_pack_name": "ww2",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "ww2_uranium_ore": {
+      "textures": "textures/blocks/uranium_ore"
+    },
+    "ww2_deepslate_uranium_ore": {
+      "textures": "textures/blocks/deepslate_uranium_ore"
+    },
+    "ww2_beacon_side": {
+      "textures": "textures/blocks/beacon_side"
+    },
+    "ww2_beacon_top": {
+      "textures": "textures/blocks/beacon_top"
+    },
+    "ww2_machine_side": {
+      "textures": "textures/blocks/machine_side"
+    },
+    "ww2_crusher_top": {
+      "textures": "textures/blocks/crusher_top"
+    },
+    "ww2_crusher_front": {
+      "textures": "textures/blocks/crusher_front"
+    },
+    "ww2_centrifuge_top": {
+      "textures": "textures/blocks/centrifuge_top"
+    },
+    "ww2_centrifuge_front": {
+      "textures": "textures/blocks/centrifuge_front"
+    },
+    "ww2_still_top": {
+      "textures": "textures/blocks/still_top"
+    },
+    "ww2_still_front": {
+      "textures": "textures/blocks/still_front"
+    },
+    "ww2_bombbay_top": {
+      "textures": "textures/blocks/bombbay_top"
+    },
+    "ww2_bombbay_front": {
+      "textures": "textures/blocks/bombbay_front"
+    },
+    "ww2_refinery_side": {
+      "textures": "textures/blocks/refinery_side"
+    },
+    "ww2_refinery_top": {
+      "textures": "textures/blocks/refinery_top"
+    },
+    "ww2_radar_side": {
+      "textures": "textures/blocks/radar_side"
+    },
+    "ww2_radar_top": {
+      "textures": "textures/blocks/radar_top"
+    },
+    "ww2_flag_legion": {
+      "textures": "textures/blocks/flag_legion"
+    },
+    "ww2_flag_allied": {
+      "textures": "textures/blocks/flag_allied"
+    },
+    "ww2_rack_side": {
+      "textures": "textures/blocks/rack_side"
+    },
+    "ww2_rack_full": {
+      "textures": "textures/blocks/rack_full"
+    },
+    "ww2_rack_empty": {
+      "textures": "textures/blocks/rack_empty"
+    },
+    "ww2_console_top": {
+      "textures": "textures/blocks/console_top"
+    },
+    "ww2_console_front": {
+      "textures": "textures/blocks/console_front"
+    },
+    "ww2_hangar_front": {
+      "textures": "textures/blocks/hangar_front"
+    },
+    "ww2_pad_side": {
+      "textures": "textures/blocks/pad_side"
+    },
+    "ww2_pad_top": {
+      "textures": "textures/blocks/pad_top"
+    },
+    "ww2_satchel": {
+      "textures": "textures/blocks/satchel"
+    },
+    "ww2_nukefac_side": {
+      "textures": "textures/blocks/nukefac_side"
+    },
+    "ww2_nukefac_top": {
+      "textures": "textures/blocks/nukefac_top"
+    },
+    "ww2_sandbags": {
+      "textures": "textures/blocks/sandbags"
+    }
+  }
+}
