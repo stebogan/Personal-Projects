@@ -1,8 +1,9 @@
 // Sentry machine guns and AA guns (§7.3).
-// Rideable turret entities. A player rider aims with their view and fires by
-// holding JUMP or by swinging (attack). A soldier/Legion gunner rider makes the
+// Rideable turret entities. A player rider aims with their view and fires a
+// burst with attack (left-click / tap). JUMP is not used because Bedrock
+// dismounts riders who press it. A soldier/Legion gunner rider makes the
 // turret aim and fire on its own. Ammo is stored on the turret.
-import { world, system, ButtonState, InputButton } from "@minecraft/server";
+import { world, system } from "@minecraft/server";
 import { CONFIG } from "../config.js";
 import { S, markDirty } from "../core/state.js";
 import { logEvent } from "../core/log.js";
@@ -34,7 +35,9 @@ export function turretFaction(t) {
 }
 
 const lastFire = new Map();
-const jumpHeld = new Set();
+/** Swings that count as "pull the trigger" (not placing/using/interacting). */
+const NOT_TRIGGER = new Set(["Build", "Interact", "DropItem", "Event", "UseItem", "ThrownItem"]);
+const bursts = new Map(); // playerId -> shots left in the current burst
 
 function riderOf(t) {
   try {
@@ -147,34 +150,27 @@ function aiTick() {
 }
 
 function playerFireTick() {
-  for (const p of players()) {
-    if (!jumpHeld.has(p.id)) continue;
-    const t = p.getComponent("minecraft:riding")?.entityRidingOn;
-    if (!t || !TURRETS.includes(t.typeId)) {
-      jumpHeld.delete(p.id);
+  for (const [id, left] of bursts) {
+    const p = players().find((x) => x.id === id);
+    const t = p?.getComponent("minecraft:riding")?.entityRidingOn;
+    if (!p || !t || !TURRETS.includes(t.typeId) || left <= 0) {
+      bursts.delete(id);
       continue;
     }
-    fireTurret(t, p.getViewDirection(), p);
+    if (fireTurret(t, p.getViewDirection(), p)) bursts.set(id, left - 1);
   }
 }
 
 export function initTurrets() {
   system.runInterval(guard("turret ai", aiTick), CONFIG.turrets.aiScanTicks);
-  system.runInterval(guard("turret player fire", playerFireTick), 2);
+  system.runInterval(guard("turret player fire", playerFireTick), 1);
 
-  world.afterEvents.playerButtonInput.subscribe(
-    guard("turret jump", (ev) => {
-      const t = ev.player.getComponent("minecraft:riding")?.entityRidingOn;
-      if (!t || !TURRETS.includes(t.typeId)) return;
-      if (ev.newButtonState === ButtonState.Pressed) jumpHeld.add(ev.player.id);
-      else jumpHeld.delete(ev.player.id);
-    }),
-    { buttons: [InputButton.Jump] }
-  );
+  // Attack (left-click / tap) fires a burst: MG 6 rounds, AA 2 shells.
   world.afterEvents.playerSwingStart.subscribe(
-    guard("turret swing", (ev) => {
+    guard("turret trigger", (ev) => {
+      if (NOT_TRIGGER.has(String(ev.swingSource))) return;
       const t = ev.player.getComponent("minecraft:riding")?.entityRidingOn;
-      if (t && TURRETS.includes(t.typeId)) fireTurret(t, ev.player.getViewDirection(), ev.player);
+      if (t && TURRETS.includes(t.typeId)) bursts.set(ev.player.id, t.typeId === "ww2:aa_gun" ? 2 : 6);
     })
   );
 

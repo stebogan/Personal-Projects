@@ -1,7 +1,8 @@
 // Aircraft (§11). Simple, stable arcade flight model driven by script:
 //   W / S (movement input) = throttle up / down
 //   look direction          = steer (yaw + pitch, rate-limited)
-//   JUMP (or attack swing)  = fire guns (fighter) / drop bomb (bomber)
+//   attack (left-click/tap) = fire a burst (fighter) / drop a bomb (bomber)
+//   (JUMP is not used: Bedrock dismounts riders who press jump on a vehicle)
 //   sneak                   = bail out (parachute)
 // Planes need runway speed to take off and a gentle, slow touchdown to land.
 import { world, system, ButtonState, InputButton, EntityDamageCause } from "@minecraft/server";
@@ -43,7 +44,9 @@ function isWater(dim, pos) {
 
 /** In-memory flight state for planes that are currently simulated. */
 const active = new Map(); // id -> {e, speed, yaw, pitch, airborne, ai?: rec}
-const jumpHeld = new Set();
+/** Swings that count as "pull the trigger" (not placing/using/interacting). */
+const NOT_TRIGGER = new Set(["Build", "Interact", "DropItem", "Event", "UseItem", "ThrownItem"]);
+const bursts = new Map(); // playerId -> shots left in the current burst
 const lastShot = new Map();
 const nukeConfirm = new Map();
 
@@ -249,10 +252,13 @@ function gauges(st, p) {
 function fireGuns(st, shooter) {
   const e = st.e;
   const now = system.currentTick;
-  if ((lastShot.get(e.id) ?? -99) + A.gunCooldownTicks > now) return;
+  if ((lastShot.get(e.id) ?? -99) + A.gunCooldownTicks > now) return false;
   const legion = faction(e) === "legion";
   let ammo = /** @type {number} */ (e.getDynamicProperty("ww2:ammo") ?? 0);
-  if (!legion && ammo <= 0) return;
+  if (!legion && ammo <= 0) {
+    if (shooter?.typeId === "minecraft:player") hudLine(shooter, "flight", "§cGuns empty - land on a refuel pad", 30);
+    return false;
+  }
   lastShot.set(e.id, now);
   if (!legion) e.setDynamicProperty("ww2:ammo", ammo - 1);
   const dir = rotToDir(st.pitch, st.yaw);
@@ -271,18 +277,28 @@ function fireGuns(st, shooter) {
     }
   });
   e.dimension.playSound("firework.blast", e.location, { volume: 0.7, pitch: 1.6 });
+  return true;
 }
 
 function releaseBomb(st, p) {
   const e = st.e;
   const dim = e.dimension;
+  if (!st.airborne) {
+    // dropping on the ground would blow up your own plane
+    if (p) hudLine(p, "flight", "§cTake off before dropping bombs", 30);
+    return;
+  }
   const v = scale(rotToDir(0, st.yaw), st.speed * 0.6);
-  const at = add(e.location, { x: 0, y: -1.2, z: 0 });
+  const at = add(e.location, { x: 0, y: -2.5, z: 0 });
+  if (isSolid(dim, at)) {
+    if (p) hudLine(p, "flight", "§cToo low to drop safely - climb", 30);
+    return;
+  }
   if (e.getDynamicProperty("ww2:nuke")) {
     const now = system.currentTick;
     if (p && (nukeConfirm.get(p.id) ?? -999) < now - 30) {
       nukeConfirm.set(p.id, now);
-      hudLine(p, "nuke", "§e§lPress JUMP again to release the ATOMIC BOMB", 30);
+      hudLine(p, "nuke", "§e§lAttack again to release the ATOMIC BOMB", 30);
       return;
     }
     e.setDynamicProperty("ww2:nuke", false);
@@ -307,7 +323,7 @@ function playerTick() {
     if (!m || !PLANES.includes(m.typeId) || active.has(m.id)) continue;
     const r = m.getRotation();
     active.set(m.id, { e: m, speed: 0, yaw: r.y, pitch: 0, airborne: !m.isOnGround && !isSolid(m.dimension, add(m.location, { x: 0, y: -0.5, z: 0 })) });
-    hudLine(p, "help", "§7W/S throttle · look to steer · JUMP fire/drop · sneak = bail out", 120);
+    hudLine(p, "help", "§7W/S throttle · look to steer · ATTACK fire/drop bomb · sneak = bail out", 120);
   }
   for (const [id, st] of active) {
     if (!alive(st.e)) {
@@ -332,7 +348,8 @@ function playerTick() {
     const rot = p.getRotation();
     if (!flyStep(st, { throttle: mv.y, yaw: rot.y, pitch: rot.x, pilot: p })) continue;
     gauges(st, p);
-    if (jumpHeld.has(p.id) && kind(st.e) === "fighter") fireGuns(st, p);
+    const burst = bursts.get(p.id) ?? 0;
+    if (burst > 0 && kind(st.e) === "fighter" && fireGuns(st, p)) bursts.set(p.id, burst - 1);
     if (!st.airborne && st.speed < 0.05) resupply(st, p);
   }
 }
@@ -564,23 +581,15 @@ export function initPlanes() {
   system.runInterval(guard("flight", playerTick), 1);
   system.runInterval(guard("rebuild", rebuildTick), 100);
 
-  world.afterEvents.playerButtonInput.subscribe(
-    guard("plane jump", (ev) => {
-      const m = ev.player.getComponent("minecraft:riding")?.entityRidingOn;
-      if (!m || !PLANES.includes(m.typeId)) return;
-      if (ev.newButtonState === ButtonState.Pressed) {
-        jumpHeld.add(ev.player.id);
-        const st = active.get(m.id);
-        if (st && kind(m) === "bomber") releaseBomb(st, ev.player);
-      } else jumpHeld.delete(ev.player.id);
-    }),
-    { buttons: [InputButton.Jump] }
-  );
+  // Attack (left-click / tap) is the trigger: a burst of guns or one bomb.
   world.afterEvents.playerSwingStart.subscribe(
-    guard("plane swing", (ev) => {
+    guard("plane trigger", (ev) => {
+      if (NOT_TRIGGER.has(String(ev.swingSource))) return;
       const m = ev.player.getComponent("minecraft:riding")?.entityRidingOn;
       const st = m ? active.get(m.id) : undefined;
-      if (st && kind(m) === "fighter") fireGuns(st, ev.player);
+      if (!st || !m) return;
+      if (kind(m) === "fighter") bursts.set(ev.player.id, 5);
+      else releaseBomb(st, ev.player);
     })
   );
   // Bail out: leaving a flying plane deploys the parachute.

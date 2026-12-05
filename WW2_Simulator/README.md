@@ -40,10 +40,10 @@ Use a fresh world if you can. Uranium ore only generates in newly generated chun
 | Shoot | Hold a gun and press **use** (right-click or tap). Rounds come from your inventory (copper ingot + gunpowder = 16 rounds). Scoped rifle: **sneak** to zoom. |
 | Recruit | Use **Recruitment Papers** on a villager, pay 5 emeralds, and pick Rifleman, Gunner or Medic. |
 | Orders | Use the **Whistle** to cycle *Follow → Hold → Man the guns* (Gunners only for the last one). Look at one soldier to order just that soldier. |
-| Turrets | Ride a sentry or AA gun. Aim with your view and fire with **JUMP** (hold) or attack. Interact with MG belts or AA shells to reload, or with an iron ingot to repair. Craft kits to place new ones. |
+| Turrets | Ride a sentry or AA gun. Aim with your view and **attack** (left-click / tap) to fire a burst. Don't press JUMP: Bedrock dismounts you. Interact with MG belts or AA shells to reload, or with an iron ingot to repair. Craft kits to place new ones. |
 | Uranium | Mine **uranium ore** (diamond depth) with an iron pickaxe or better. Raw uranium → **Crusher** → dust → **Centrifuge** (+coal) → enriched uranium. The centrifuge is loud, so raids get bigger while it runs. |
 | The bomb | 8 enriched uranium + iron block = **Bomb Core**. Iron blocks + TNT + redstone block = **Bomb Casing**. Assemble both in the **Bomb Bay**, then use the bomb on the **bomber** to load it. |
-| Fly | Ride a plane. **W/S** = throttle, **look** = steer, **JUMP** = guns (fighter) or bomb (bomber; press twice to release the atomic bomb), **sneak** = bail out with a parachute. Reach takeoff speed on the runway and look up to lift off. Land slowly and level. Refuel and rearm on the yellow **refuel pad**, which pulls from nearby chests, or use fuel/bombs/belts on the plane directly. |
+| Fly | Ride a plane. **W/S** = throttle, **look** = steer, **attack** (left-click / tap) = gun burst (fighter) or drop a bomb (bomber, airborne only; attack twice to release the atomic bomb), **sneak** = bail out with a parachute. Don't press JUMP: Bedrock dismounts riders who jump. Reach takeoff speed on the runway and look up to lift off. Land slowly and level. Refuel and rearm on the yellow **refuel pad**, which pulls from nearby chests, or use fuel/bombs/belts on the plane directly. |
 | Outposts | Mine each obsidian **spawn beacon** with a diamond pickaxe (about 30 s, and it raises the alarm), or nuke it. Then clear the area and stand at the flag for 60 s to **capture** it. Captured outposts become forward bases: their radar joins your network, their refinery speeds up your centrifuge, and you can use the flag as a respawn point. You can also **blow up** an outpost refinery with satchel charges or bombs (−5% enemy progress). |
 | War Room | The 64×64 map table in the HQ shows terrain and live icons inside radar coverage. Use the **War Room Console** to pan, zoom, read the situation report and see the activity log. |
 | Radiation | Carrying uranium (and standing in fallout) causes hunger, then weakness, then wither. A full **hazmat suit** blocks it. |
@@ -149,8 +149,8 @@ fails on runaway entity spawning or if the win condition doesn't trigger.
 - **Vanilla pillagers and ravagers are removed on spawn.** Vanilla pillager-outpost *structures* can't
   be reliably disabled from an add-on, so they may still generate as empty ruins.
 - **Scope zoom** uses the stable `camera.setFov` and is reset with `camera fov_clear`.
-- **Turret firing:** players fire with JUMP or attack. Riding a turret leaves the use button free,
-  and JUMP works on every platform.
+- **Turret and plane triggers use attack (left-click / tap)**, not the use button or JUMP. Bedrock
+  dismounts a rider who presses JUMP on a vehicle, so JUMP can't be a trigger. Each click fires a short burst.
 
 ## Known limitations / not yet verified in-game
 
