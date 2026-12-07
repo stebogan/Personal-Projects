@@ -10,9 +10,12 @@
     "components": {
       "minecraft:icon": "ww2_nuke",
       "minecraft:display_name": {
-        "value": "Atomic Bomb (load onto bomber)"
+        "value": "Atomic Bomb (load onto bomber, or place + redstone)"
       },
-      "minecraft:max_stack_size": 1
+      "minecraft:max_stack_size": 1,
+      "minecraft:block_placer": {
+        "block": "ww2:nuke_block"
+      }
     }
   }
 }

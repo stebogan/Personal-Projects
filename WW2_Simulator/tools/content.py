@@ -33,7 +33,8 @@ ITEMS = {
     "enriched_uranium": dict(name="Enriched Uranium", stack=16, cat="items"),
     "bomb_core": dict(name="Bomb Core", stack=1, cat="items"),
     "bomb_casing": dict(name="Bomb Casing", stack=1, cat="items"),
-    "nuke": dict(name="Atomic Bomb (load onto bomber)", stack=1, cat="items"),
+    "nuke": dict(name="Atomic Bomb (load onto bomber, or place + redstone)", stack=1, cat="items",
+                 extra={"minecraft:block_placer": {"block": "ww2:nuke_block"}}),
     # Hazmat suit (armor)
     "hazmat_helmet": dict(name="Hazmat Hood", stack=1, cat="equipment", armor=("slot.armor.head", 2)),
     "hazmat_chest": dict(name="Hazmat Suit", stack=1, cat="equipment", armor=("slot.armor.chest", 4)),
@@ -91,6 +92,12 @@ BLOCKS = {
     "refuel_pad": dict(name="Refuel / Rearm Pad", tex={"*": "ww2_pad_side", "up": "ww2_pad_top"}, mine=3.0, blast=30),
     "satchel_block": dict(name="Armed Satchel Charge", tex={"*": "ww2_satchel"}, mine=0.5, blast=0, comp="ww2:satchel",
                           loot_empty=True, small=True),
+    # Placed atomic bomb: detonates when powered by redstone; mining it returns the bomb item.
+    "nuke_block": dict(name="Atomic Bomb (placed)", tex={"*": "ww2_nuke_block_side", "up": "ww2_nuke_block_top",
+                                                          "down": "ww2_nuke_block_top"},
+                       mine=2.0, blast=None, light=3, comp="ww2:nuke_block", tick=[10, 10],
+                       loot="loot_tables/ww2/nuke_block.json",
+                       extra={"minecraft:redstone_consumer": {"min_power": 1}}),
     "nuke_facility": dict(name="Legion Nuke Facility Core", tex={"*": "ww2_nukefac_side", "up": "ww2_nukefac_top"},
                           mine=-1, blast=None, light=12, loot_empty=True, comp="ww2:machine"),
     "sandbags": dict(name="Sandbags", tex={"*": "ww2_sandbags"}, mine=1.0, blast=18),

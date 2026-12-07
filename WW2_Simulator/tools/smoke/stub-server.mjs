@@ -126,6 +126,7 @@ export const fakeDim = {
     const n = (Math.abs(to.x - from.x) + 1) * (Math.abs(to.y - from.y) + 1) * (Math.abs(to.z - from.z) + 1);
     if (n > 32768) stats.errors.push(`fill too large: ${n}`);
     stats.maxFill = Math.max(stats.maxFill, n); stats.fills++; stats.fillBlocks += n;
+    if (stats.fillLog) stats.fillLog.push({ from: { ...from }, to: { ...to } });
     if (!perm || (typeof perm !== "string" && !perm.id)) stats.errors.push("fill without permutation");
     return {};
   },

@@ -1,0 +1,46 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ww2:nuke_block",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.ww2:nuke_block.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ww2_nuke_block_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "ww2_nuke_block_top",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "ww2_nuke_block_top",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2.0
+      },
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:light_emission": 3,
+      "ww2:nuke_block": {},
+      "minecraft:tick": {
+        "interval_range": [
+          10,
+          10
+        ],
+        "looping": true
+      },
+      "minecraft:loot": "loot_tables/ww2/nuke_block.json",
+      "minecraft:redstone_consumer": {
+        "min_power": 1
+      }
+    }
+  }
+}

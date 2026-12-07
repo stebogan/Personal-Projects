@@ -48,6 +48,9 @@
   "ww2:satchel_block": {
     "sound": "metal"
   },
+  "ww2:nuke_block": {
+    "sound": "metal"
+  },
   "ww2:nuke_facility": {
     "sound": "metal"
   },

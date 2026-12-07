@@ -349,6 +349,23 @@ def gen_blocks():
     rect(nf, 5, 5, 10, 10, (230, 205, 60))
     rect(nf, 7, 7, 8, 8, (20, 20, 20))
     B["nukefac_side"] = nf
+    # Placed atomic bomb: hazard stripes with a radiation trefoil
+    import math
+    def trefoil(img):
+        for y in range(16):
+            for x in range(16):
+                dx, dy = x - 7.5, y - 7.5
+                r = math.hypot(dx, dy)
+                ang = (math.degrees(math.atan2(dy, dx)) + 90) % 120
+                if r < 1.6 or (2.6 <= r <= 6.2 and ang < 60):
+                    img.putpixel((x, y), (20, 20, 20, 255))
+        return img
+    ns = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            ns.putpixel((x, y), (235, 200, 40, 255) if ((x + y) // 3) % 2 == 0 or 3 <= y <= 12 else (25, 25, 25, 255))
+    B["nuke_block_side"] = trefoil(frame(ns, (60, 60, 60)))
+    B["nuke_block_top"] = trefoil(frame(rect(Image.new("RGBA", (16, 16)), 0, 0, 15, 15, (235, 200, 40)), (60, 60, 60)))
     B["nukefac_top"] = rect(frame(noise_tile((40, 30, 30), var=6, seed=30), (150, 30, 30)), 3, 3, 12, 12, (230, 205, 60))
     sb = noise_tile((190, 170, 120), var=10, seed=31)
     for y in (4, 5, 10, 11):

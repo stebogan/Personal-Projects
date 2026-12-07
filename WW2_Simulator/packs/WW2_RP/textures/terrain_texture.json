@@ -88,6 +88,12 @@
     "ww2_satchel": {
       "textures": "textures/blocks/satchel"
     },
+    "ww2_nuke_block_side": {
+      "textures": "textures/blocks/nuke_block_side"
+    },
+    "ww2_nuke_block_top": {
+      "textures": "textures/blocks/nuke_block_top"
+    },
     "ww2_nukefac_side": {
       "textures": "textures/blocks/nukefac_side"
     },

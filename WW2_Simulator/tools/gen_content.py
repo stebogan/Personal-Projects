@@ -81,6 +81,9 @@ def gen_blocks():
             comps[d["comp"]] = {}
         if d.get("tick"):
             comps["minecraft:tick"] = {"interval_range": d["tick"], "looping": True}
+        if d.get("loot"):
+            comps["minecraft:loot"] = d["loot"]
+        comps.update(d.get("extra", {}))
         if d.get("small"):
             comps["minecraft:geometry"] = "geometry.ww2.satchel"
             comps["minecraft:collision_box"] = {"origin": [-5, 0, -5], "size": [10, 6, 10]}
@@ -106,6 +109,8 @@ def gen_blocks():
            "texture_data": terrain})
     write(os.path.join(RP, "blocks.json"), {"format_version": "1.21.40", **sounds})
     write(os.path.join(BP, "loot_tables", "ww2", "empty.json"), {"pools": []})
+    write(os.path.join(BP, "loot_tables", "ww2", "nuke_block.json"),
+          {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "ww2:nuke", "weight": 1}]}]})
 
 
 def key_entry(v):

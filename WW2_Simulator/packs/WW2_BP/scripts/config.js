@@ -209,8 +209,12 @@ export const CONFIG = {
     blastRadius: 40,
     falloutDays: 3,
     falloutRadiusMultiplier: 1.6,
-    stageTicks: 100, // how long the shockwave takes to expand
-    linesPerTick: 60, // fillBlocks calls per tick during the shockwave
+    // Blast shape: a cylinder of blastRadius rising blastHeight blocks above
+    // the impact (trees, hills, buildings, aircraft are all inside it), over a
+    // bowl-shaped crater craterDepth deep.
+    blastHeight: 64,
+    craterDepth: 20,
+    columnsPerTick: 60, // block columns cleared per tick (~4 s for radius 40)
     nukeBomberSpeedPerStep: 24,
     nukeBomberHealth: 200,
     escortCount: 2,

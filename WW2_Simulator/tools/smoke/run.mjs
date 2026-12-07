@@ -81,6 +81,50 @@ detonateNuke(mc.fakeDim, { x: S.capital.core.x, y: S.capital.core.y, z: S.capita
 await mc.runTicks(600);
 console.log("spawned total:", JSON.stringify(mc.stats.spawns));
 console.log(`after our nuke: gameOver=${S.campaign.gameOver}, capital beacons left ${S.capital.beaconsLeft}, fallout zones ${S.fallout.length}`);
+// Atomic bomb far from every player: the blast must load its own chunks and
+// clear every column in the radius, all the way up (not just a partial crater).
+async function checkBlast(label, detonate, c) {
+  const { CONFIG } = await import("../../packs/WW2_BP/scripts/config.js");
+  const R = CONFIG.nuke.blastRadius;
+  mc.stats.fillLog = [];
+  const before = mc.stats.unloadedWrites;
+  detonate();
+  await mc.runTicks(700);
+  const cols = new Map();
+  for (const f of mc.stats.fillLog) {
+    if (f.from.x !== f.to.x || f.from.z !== f.to.z) continue;
+    const k = `${f.from.x},${f.from.z}`;
+    const top = Math.max(f.from.y, f.to.y);
+    cols.set(k, Math.max(cols.get(k) ?? -999, top));
+  }
+  let missing = 0, low = 0;
+  for (let dx = -R; dx <= R; dx++)
+    for (let dz = -R; dz <= R; dz++) {
+      if (Math.hypot(dx, dz) > R) continue;
+      const top = cols.get(`${c.x + dx},${c.z + dz}`);
+      if (top === undefined) missing++;
+      else if (top < c.y + 0.7 * CONFIG.nuke.blastHeight - 1) low++;
+    }
+  console.log(`${label}: ${cols.size} columns cleared, ${missing} missed, ${low} too short, unloaded writes ${mc.stats.unloadedWrites - before}`);
+  if (missing || low) mc.stats.errors.push(`${label}: ${missing} columns missed, ${low} not cleared high enough`);
+  mc.stats.fillLog = undefined;
+}
+p.location = { x: 0, y: 71, z: 30 }; // the blast sites below are hundreds of blocks away
+{
+  const c = { x: 900, y: 70, z: -900 };
+  await checkBlast("remote air-dropped nuke", () => detonateNuke(mc.fakeDim, c, p), c);
+}
+{
+  // Placed atomic bomb block triggered by redstone
+  const comp = mc.captured.blockComponents["ww2:nuke_block"];
+  if (!comp?.onRedstoneUpdate) mc.stats.errors.push("ww2:nuke_block has no redstone handler");
+  else {
+    const c = { x: -700, y: 70, z: 650 };
+    const fake = { typeId: "ww2:nuke_block", dimension: mc.fakeDim, location: { ...c }, setType(t) { this.typeId = t; } };
+    await checkBlast("redstone-triggered placed nuke", () => comp.onRedstoneUpdate({ block: fake, dimension: mc.fakeDim, powerLevel: 15, previousPowerLevel: 0 }), { x: c.x, y: c.y, z: c.z });
+    if (fake.typeId !== "minecraft:air") mc.stats.errors.push("placed nuke block was not consumed on detonation");
+  }
+}
 console.log(`time ${Date.now() - t0} ms`);
 // Guard rails: runaway spawn loops are the classic failure mode of a strategic layer.
 const limits = { "ww2:legion": 150, "ww2:fighter": 20, "ww2:bomber": 20, "ww2:map_marker": 64, "ww2:sentry": 40, "ww2:aa_gun": 12 };

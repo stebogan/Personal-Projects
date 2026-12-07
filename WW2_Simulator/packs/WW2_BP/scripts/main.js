@@ -15,6 +15,7 @@ import { initRadar } from "./warroom/radar.js";
 import { initMapTable } from "./warroom/maptable.js";
 import { initPlanes } from "./aircraft/planes.js";
 import { initRadiation } from "./endgame/radiation.js";
+import { initNukeBlock } from "./endgame/nuke.js";
 import { initDebug, registerDebugCommands } from "./debug/debug.js";
 
 // Custom block components and slash commands must be registered at startup.
@@ -23,6 +24,7 @@ system.beforeEvents.startup.subscribe((ev) => {
   registerMachineComponent(blocks);
   initLegion(blocks);
   initExplosives(blocks);
+  initNukeBlock(blocks);
   registerDebugCommands(ev.customCommandRegistry);
 });
 
