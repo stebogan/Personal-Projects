@@ -117,6 +117,10 @@ All art is deliberately simple placeholder pixel art. Any PNG can be replaced in
 npm install            # Script API typings + TypeScript (dev only)
 npm run check          # type-check every script against the official 2.6.0 typings (strict null checks)
 npm run validate       # JSON parses; every minecraft:/ww2: id, effect, texture and geometry exists
+# stricter: also check sounds/particles and that every component is supported by the file's
+# format_version without experiments (needs checkouts of Mojang/bedrock-samples and
+# MicrosoftDocs/minecraft-creator):
+python3 tools/validate.py --samples ../bedrock-samples --docs ../minecraft-creator
 npm run smoke          # runs the real scripts in Node against a stubbed Minecraft API
 npm run package        # dist/WW2_Simulator.mcaddon
 ```

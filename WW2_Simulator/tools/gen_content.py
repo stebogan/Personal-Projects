@@ -98,7 +98,7 @@ def gen_blocks():
                 {"condition": cond, "components": {"minecraft:material_instances": mat(t)}}
                 for cond, t in d["perm_tex"].items()
             ]
-        write(os.path.join(BP, "blocks", f"{short}.json"), {"format_version": FMT, "minecraft:block": block})
+        write(os.path.join(BP, "blocks", f"{short}.json"), {"format_version": d.get("fmt", FMT), "minecraft:block": block})
         texs = d["tex"].values() if isinstance(d["tex"], dict) else [d["tex"]]
         for t in list(texs) + [t for pt in d.get("perm_tex", {}).values() for t in pt.values()]:
             terrain[t] = {"textures": f"textures/blocks/{t[4:]}"}

@@ -97,7 +97,10 @@ BLOCKS = {
                                                           "down": "ww2_nuke_block_top"},
                        mine=2.0, blast=None, light=3, comp="ww2:nuke_block", tick=[10, 10],
                        loot="loot_tables/ww2/nuke_block.json",
-                       extra={"minecraft:redstone_consumer": {"min_power": 1}}),
+                       # redstone_consumer needs block format >= 1.26.0 (earlier formats need the
+                       # "Upcoming Creator Features" experiment, otherwise the whole block fails to load)
+                       fmt="1.26.0",
+                       extra={"minecraft:redstone_consumer": {"min_power": 1, "propagates_power": False}}),
     "nuke_facility": dict(name="Legion Nuke Facility Core", tex={"*": "ww2_nukefac_side", "up": "ww2_nukefac_top"},
                           mine=-1, blast=None, light=12, loot_empty=True, comp="ww2:machine"),
     "sandbags": dict(name="Sandbags", tex={"*": "ww2_sandbags"}, mine=1.0, blast=18),

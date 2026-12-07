@@ -1,6 +1,6 @@
 """Static checks for the packs.
 
-  python3 tools/validate.py [--samples PATH_TO_MOJANG_BEDROCK_SAMPLES]
+  python3 tools/validate.py [--samples PATH_TO_MOJANG_BEDROCK_SAMPLES] [--docs PATH_TO_MINECRAFT_CREATOR_DOCS]
 
 * every JSON file parses
 * every "minecraft:..." block / item / entity / effect id used in scripts exists
@@ -9,6 +9,9 @@
 * sound and particle ids exist (only with --samples, a checkout of
   https://github.com/Mojang/bedrock-samples)
 * every texture path referenced by RP JSON exists
+* every block / item / entity component is supported by the file's format_version
+  and doesn't need an experimental toggle (only with --docs, a checkout of
+  https://github.com/MicrosoftDocs/minecraft-creator; reads content/forms/*)
 """
 import glob
 import json
@@ -38,10 +41,52 @@ def enum_values(fname):
     return vals
 
 
+def ver(s):
+    return tuple(int(p) for p in re.findall(r"\d+", str(s))[:3])
+
+
+def check_component_versions(docs):
+    """A component newer than the file's format_version makes the game reject
+    the component - and for blocks/items usually the whole definition."""
+    kinds = {"block": ("blocks", "minecraft:block"), "item": ("items", "minecraft:item"),
+             "entity": ("entities", "minecraft:entity")}
+    for kind, (folder, root) in kinds.items():
+        for f in glob.glob(os.path.join(BP, folder, "*.json")):
+            d = json.load(open(f))
+            fmt = ver(d.get("format_version", "0"))
+            body = d[root]
+            comp_sets = [body.get("components", {})]
+            comp_sets += list(body.get("component_groups", {}).values())
+            comp_sets += [p.get("components", {}) for p in body.get("permutations", [])]
+            for comps in comp_sets:
+                for name in comps:
+                    if not name.startswith("minecraft:"):
+                        continue
+                    form = os.path.join(docs, "content", "forms", kind, name.replace(":", "_") + ".form.json")
+                    if not os.path.exists(form):
+                        continue
+                    info = json.load(open(form))
+                    intro = info.get("versionIntroduced")
+                    rel = os.path.relpath(f, ROOT)
+                    if intro and ver(intro) > fmt:
+                        err(f"{rel}: {name} needs format_version >= {intro} (file is {d.get('format_version')})")
+                    text = json.dumps(info)
+                    m = re.search(r"Experimental toggles required: ([^\\\"]+?)\s*\(in format versions before ([0-9.]+)\)", text)
+                    if m and ver(m.group(2)) > fmt:
+                        err(f"{rel}: {name} needs the '{m.group(1)}' experiment below format {m.group(2)} (file is {d.get('format_version')})")
+                    elif "Experimental toggles required" in text and not m:
+                        err(f"{rel}: {name} requires an experimental toggle")
+
+
 def main():
     samples = None
     if "--samples" in sys.argv:
         samples = sys.argv[sys.argv.index("--samples") + 1]
+    docs = None
+    if "--docs" in sys.argv:
+        docs = sys.argv[sys.argv.index("--docs") + 1]
+    if docs:
+        check_component_versions(docs)
 
     # 1. JSON parses
     for f in glob.glob(os.path.join(ROOT, "packs", "**", "*.json"), recursive=True):
