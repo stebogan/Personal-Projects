@@ -92,17 +92,36 @@ export class FakePlayer extends FakeEntity {
 }
 
 const entities = [];
+// Chunk loading model: chunks are loaded within 4 chunks of a player or inside
+// an active ticking area. Block writes into unloaded chunks throw, like the game.
+const tickingAreas = new Map(); // id -> Set(chunkKey)
+const ck = (x, z) => `${Math.floor(x / 16)},${Math.floor(z / 16)}`;
+export function chunkLoaded(x, z) {
+  const key = ck(x, z);
+  for (const set of tickingAreas.values()) if (set.has(key)) return true;
+  const cx = Math.floor(x / 16), cz = Math.floor(z / 16);
+  return players.some((p) => Math.abs(Math.floor(p.location.x / 16) - cx) <= 4 && Math.abs(Math.floor(p.location.z / 16) - cz) <= 4);
+}
+function requireLoaded(from, to = from) {
+  const x0 = Math.min(from.x, to.x), x1 = Math.max(from.x, to.x), z0 = Math.min(from.z, to.z), z1 = Math.max(from.z, to.z);
+  for (let x = Math.floor(x0 / 16) * 16; x <= x1; x += 16)
+    for (let z = Math.floor(z0 / 16) * 16; z <= z1; z += 16)
+      if (!chunkLoaded(x, z)) { stats.unloadedWrites++; if (process.env.SMOKE_TRACE) console.log(new Error("unloaded").stack.split("\n").slice(2, 6).join("\n")); throw new Error(`LocationInUnloadedChunkError ${x},${z}`); }
+}
+stats.unloadedWrites = 0;
 export const fakeDim = {
   id: "minecraft:overworld",
-  isChunkLoaded: () => true,
+  isChunkLoaded: (loc) => chunkLoaded(loc.x, loc.z),
   getBlock: (loc) => {
+    requireLoaded(loc);
     const b = new FakeBlock(fakeDim, { x: Math.floor(loc.x), y: Math.floor(loc.y), z: Math.floor(loc.z) }, loc.y >= 71 ? "minecraft:air" : "minecraft:stone");
     b.isAir = loc.y >= 71;
     return b;
   },
-  getTopmostBlock: (xz) => new FakeBlock(fakeDim, { x: xz.x, y: 70, z: xz.z }, Math.abs(xz.x) > 900 ? "minecraft:water" : "minecraft:grass_block"),
+  getTopmostBlock: (xz) => (requireLoaded({ x: xz.x, z: xz.z }), new FakeBlock(fakeDim, { x: xz.x, y: 70, z: xz.z }, Math.abs(xz.x) > 900 ? "minecraft:water" : "minecraft:grass_block")),
   fillBlocks(vol, perm, opts) {
     const { from, to } = vol;
+    requireLoaded(from, to);
     for (const v of [from, to]) if (!VALID_Y(v.y)) stats.errors.push(`fill out of world y=${v.y}`);
     const n = (Math.abs(to.x - from.x) + 1) * (Math.abs(to.y - from.y) + 1) * (Math.abs(to.z - from.z) + 1);
     if (n > 32768) stats.errors.push(`fill too large: ${n}`);
@@ -110,8 +129,10 @@ export const fakeDim = {
     if (!perm || (typeof perm !== "string" && !perm.id)) stats.errors.push("fill without permutation");
     return {};
   },
-  setBlockPermutation(loc, perm) { if (!VALID_Y(loc.y)) stats.errors.push(`set out of world ${loc.y}`); stats.sets++; },
-  setBlockType(loc, t) { if (typeof t !== "string") stats.errors.push("setBlockType non-string"); stats.sets++; },
+  setBlockPermutation(loc, perm) {
+    requireLoaded(loc); if (!VALID_Y(loc.y)) stats.errors.push(`set out of world ${loc.y}`); stats.sets++; },
+  setBlockType(loc, t) {
+    requireLoaded(loc); if (typeof t !== "string") stats.errors.push("setBlockType non-string"); stats.sets++; },
   spawnEntity(type, loc, opts) {
     if (!type.startsWith("ww2:") && !type.startsWith("minecraft:")) throw new Error("bad entity " + type);
     stats.spawns[type] = (stats.spawns[type] ?? 0) + 1;
@@ -148,7 +169,15 @@ export const world = {
   sendMessage(m) { if (typeof m !== "string") stats.errors.push("world.sendMessage non-string"); },
   tickingAreaManager: {
     hasCapacity: () => true, hasTickingArea: () => false,
-    createTickingArea: async () => { stats.tickingAreas++; }, removeTickingArea() {}, getAllTickingAreas: () => [],
+    createTickingArea: async (id, o) => {
+      stats.tickingAreas++;
+      const set = new Set();
+      for (let x = Math.floor(Math.min(o.from.x, o.to.x) / 16) * 16; x <= Math.max(o.from.x, o.to.x); x += 16)
+        for (let z = Math.floor(Math.min(o.from.z, o.to.z) / 16) * 16; z <= Math.max(o.from.z, o.to.z); z += 16) set.add(ck(x, z));
+      tickingAreas.set(id, set);
+    },
+    removeTickingArea(id) { tickingAreas.delete(typeof id === "string" ? id : id.identifier); },
+    getAllTickingAreas: () => [],
   },
 };
 

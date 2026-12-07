@@ -42,6 +42,15 @@ function isWater(dim, pos) {
   }
 }
 
+/** Blocks between pos and the ground (or water) below, up to maxDepth. */
+function heightAboveGround(dim, pos, maxDepth = 24) {
+  for (let d = 0; d <= maxDepth; d++) {
+    const p = { x: pos.x, y: pos.y - d - 0.01, z: pos.z };
+    if (isSolid(dim, p) || isWater(dim, p)) return pos.y - Math.floor(p.y) - 1;
+  }
+  return Infinity;
+}
+
 /** In-memory flight state for planes that are currently simulated. */
 const active = new Map(); // id -> {e, speed, yaw, pitch, airborne, ai?: rec}
 /** Swings that count as "pull the trigger" (not placing/using/interacting). */
@@ -163,6 +172,8 @@ function flyStep(st, input) {
   // throttle
   if (fuel > 0) st.speed = clamp(st.speed + input.throttle * A.accel, 0, maxSpeed);
   else st.speed = Math.max(st.airborne ? A.stallSpeed * 0.9 : 0, st.speed - A.accel * 0.5);
+  // rolling on the ground without throttle: the plane slows down by itself
+  if (!st.airborne && input.throttle <= 0) st.speed = Math.max(0, st.speed - A.groundFriction);
   if (st.speed > 0.05 && fuel > 0) {
     fuel -= 1;
     e.setDynamicProperty("ww2:fuel", fuel);
@@ -201,26 +212,52 @@ function flyStep(st, input) {
       v.y -= (A.stallSpeed - st.speed) * 0.8 + 0.05; // stall: sink
       st.pitch = Math.min(30, st.pitch + 1);
     }
+    // Landing assist: low and slow enough, the sink rate is limited (flare).
+    const agl = heightAboveGround(dim, pos);
+    st.agl = agl;
+    // (only for a reasonable approach: it can't save a dive)
+    if (agl <= A.landingAssistHeight && st.speed <= A.safeLandingSpeed * A.hardLandingFactor &&
+        v.y < -A.maxSinkRate * 0.8 && v.y >= -A.maxSinkRate * 2) {
+      v.y = -A.maxSinkRate * 0.8;
+    }
     next = add(pos, v);
     if (next.y > 310) next.y = 310;
-    // collision probe: the block we would enter, and below the wheels
-    const ahead = add(pos, scale(v, 1.6));
-    const hitFront = isSolid(dim, ahead) || isSolid(dim, add(ahead, { x: 0, y: 1, z: 0 }));
-    const below = { x: next.x, y: next.y - 0.1, z: next.z };
-    const ground = isSolid(dim, below) || isWater(dim, below);
-    if (ground || hitFront) {
-      const descending = v.y <= 0.05;
-      const gentle = st.pitch <= 25 && st.pitch >= -10;
-      if (!hitFront && descending && gentle && st.speed <= A.safeLandingSpeed && !isWater(dim, below)) {
-        st.airborne = false;
-        e.triggerEvent("ww2:land");
-        next.y = Math.floor(next.y) + 1;
-        st.pitch = 0;
-        const p = input.pilot;
+    // Wall check: straight ahead at body height (not at the wheels, where a
+    // normal descent would always "hit" the runway in front of it).
+    const hdir = rotToDir(0, st.yaw);
+    const reach = st.speed * 1.5 + 1.2;
+    const hitFront = [0.8, 1.6].some((h) => isSolid(dim, { x: pos.x + hdir.x * reach, y: pos.y + h, z: pos.z + hdir.z * reach }));
+    const below = { x: next.x, y: next.y - 0.05, z: next.z };
+    const onWater = isWater(dim, below);
+    const ground = isSolid(dim, below) || onWater;
+    if (hitFront) {
+      crash(st, "You flew into terrain!");
+      return false;
+    }
+    if (ground) {
+      const sink = Math.max(0, -v.y);
+      const f = A.hardLandingFactor;
+      const soft = st.speed <= A.safeLandingSpeed && sink <= A.maxSinkRate;
+      const hard = st.speed <= A.safeLandingSpeed * f && sink <= A.maxSinkRate * f;
+      if (onWater || !hard) {
+        crash(st, onWater ? "Ditched in the water!" : `Crash landing - ${st.speed > A.safeLandingSpeed * f ? "far too fast" : "descending too steeply"}!`);
+        return false;
+      }
+      st.airborne = false;
+      e.triggerEvent("ww2:land");
+      next.y = Math.floor(below.y) + 1;
+      st.pitch = 0;
+      const p = input.pilot;
+      if (soft) {
         if (p) hudLine(p, "flight", "§aTouchdown.", 40);
       } else {
-        crash(st, hitFront ? "You flew into terrain!" : "Crash landing - too fast or too steep!");
-        return false;
+        const h = e.getComponent("minecraft:health");
+        try {
+          // (planes ignore "fall" damage in their JSON, so use "contact")
+          e.applyDamage(Math.max(1, (h?.effectiveMax ?? 60) * A.hardLandingDamage), { cause: EntityDamageCause.contact });
+        } catch {}
+        dim.playSound("random.anvil_land", e.location, { pitch: 0.6 });
+        if (p) hudLine(p, "flight", "§6Hard landing! The plane took damage.", 60);
       }
     }
   }
@@ -247,6 +284,14 @@ function gauges(st, p) {
   else wpn = e.getDynamicProperty("ww2:nuke") ? "§e☢ ATOMIC BOMB ARMED§r" : `bombs ${e.getDynamicProperty("ww2:bombs") ?? 0}`;
   const state = st.airborne ? (st.speed < A.stallSpeed ? "§cSTALL§r" : "airborne") : st.speed >= A.takeoffSpeed ? "§apull up to take off§r" : "taxi";
   hudLine(p, "flight", `§7${spd} km/h  alt ${alt}  fuel ${fuelPct < 20 ? "§c" : ""}${fuelPct}%§7  ${wpn}§7  [${state}§7]`, 6);
+  // Landing guidance when close to the ground
+  if (st.airborne && (st.agl ?? Infinity) <= 15) {
+    const kmh = (v) => Math.round(v * 20 * 3.6);
+    const okSpeed = st.speed <= A.safeLandingSpeed;
+    const sinkNow = Math.max(0, Math.sin((st.pitch * Math.PI) / 180) * st.speed);
+    const okSink = sinkNow <= A.maxSinkRate || (st.agl ?? 99) <= A.landingAssistHeight;
+    hudLine(p, "landing", `§fLANDING  ${okSpeed ? "§a" : "§c"}speed ${spd}/${kmh(A.safeLandingSpeed)} km/h  ${okSink ? "§adescent OK" : "§cdescent too steep"}§7  height ${Math.round(st.agl)}`, 6);
+  }
 }
 
 function fireGuns(st, shooter) {
@@ -651,3 +696,5 @@ export function initPlanes() {
   onInteract("ww2:hangar_console", (p, b) => hangarMenu(p, b).catch((e) => console.warn(e)));
 }
 
+/** Internals exposed for the Node smoke test only. */
+export const __test = { flyStep, active };

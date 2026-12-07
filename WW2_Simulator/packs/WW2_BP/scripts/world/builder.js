@@ -27,14 +27,18 @@ export class Plan {
   fill(x1, y1, z1, x2, y2, z2, block, states, replace) {
     const a = { x: Math.min(x1, x2), y: Math.min(y1, y2), z: Math.min(z1, z2) };
     const b = { x: Math.max(x1, x2), y: Math.max(y1, y2), z: Math.max(z1, z2) };
-    // split into tile-friendly pieces so a fill never spans unloaded chunks
-    for (let x = a.x; x <= b.x; x += FILL_PIECE)
-      for (let z = a.z; z <= b.z; z += FILL_PIECE)
+    // Split on the WORLD chunk grid (multiples of 16), not from the box's own
+    // corner: every piece then lies inside exactly one chunk column, and so
+    // inside one build tile. A piece that straddles a chunk that isn't loaded
+    // is rejected whole by fillBlocks, which left square holes in bases.
+    const next16 = (v) => (Math.floor(v / FILL_PIECE) + 1) * FILL_PIECE;
+    for (let x = a.x; x <= b.x; x = next16(x))
+      for (let z = a.z; z <= b.z; z = next16(z))
         for (let y = a.y; y <= b.y; y += 32)
           this.ops.push({
             t: "fill",
             a: { x, y, z },
-            b: { x: Math.min(b.x, x + FILL_PIECE - 1), y: Math.min(b.y, y + 31), z: Math.min(b.z, z + FILL_PIECE - 1) },
+            b: { x: Math.min(b.x, next16(x) - 1), y: Math.min(b.y, y + 31), z: Math.min(b.z, next16(z) - 1) },
             block,
             states,
             replace,
@@ -79,6 +83,7 @@ function opCost(op) {
   return (op.b.x - op.a.x + 1) * (op.b.y - op.a.y + 1) * (op.b.z - op.a.z + 1) / 64;
 }
 
+/** @returns {boolean} true if the operation was applied */
 function applyOp(dim, op) {
   try {
     if (op.t === "fill") {
@@ -89,8 +94,10 @@ function applyOp(dim, op) {
     } else {
       op.fn(dim);
     }
+    return true;
   } catch (e) {
     debugLog(`build op failed ${op.t} @${JSON.stringify(opAnchor(op))}: ${e}`);
+    return false;
   }
 }
 
@@ -104,12 +111,15 @@ async function loadTile(dim, x0, z0, yHint) {
     { x: x0, y: yHint, z: z0 + TILE - 1 },
     { x: x0 + TILE - 1, y: yHint, z: z0 + TILE - 1 },
   ];
-  if (probe.every((p) => isLoaded(dim, p))) return () => {};
   const mgr = world.tickingAreaManager;
   const id = `ww2:build_${areaCounter++}`;
   const opts = { dimension: dim, from: { x: x0, y: yHint, z: z0 }, to: { x: x0 + TILE - 1, y: yHint, z: z0 + TILE - 1 } };
-  // Wait for capacity (other builds may hold areas).
-  for (let i = 0; i < 600 && !mgr.hasCapacity(opts); i++) await system.waitTicks(20);
+  // Always hold a ticking area while building a tile (even if a player is
+  // nearby right now, they might walk away mid-tile). Wait for capacity.
+  for (let i = 0; i < 600 && !mgr.hasCapacity(opts); i++) {
+    if (i > 30 && probe.every((p) => isLoaded(dim, p))) return () => {};
+    await system.waitTicks(20);
+  }
   try {
     await mgr.createTickingArea(id, opts);
   } catch (e) {
@@ -162,6 +172,8 @@ async function runPlan(name, plan) {
   }
   const budget = CONFIG.world.buildOpsPerTick;
   debugLog(`build ${name}: ${plan.ops.length} ops in ${tiles.size} tiles`);
+  /** @type {Op[]} */
+  const failed = [];
   const runTiles = async (pickOps) => {
     for (const [key, ops] of tiles) {
       const todo = pickOps(key, ops);
@@ -171,7 +183,7 @@ async function runPlan(name, plan) {
       const release = await loadTile(dim, tx * TILE, tz * TILE, Math.max(-60, Math.min(300, yHint)));
       let spent = 0;
       for (const op of todo) {
-        applyOp(dim, op);
+        if (!applyOp(dim, op)) failed.push(op);
         spent += opCost(op);
         if (spent >= budget) {
           spent = 0;
@@ -186,6 +198,25 @@ async function runPlan(name, plan) {
   await runTiles((key) =>
     late.filter((op) => `${Math.floor(op.p.x / TILE)},${Math.floor(op.p.z / TILE)}` === key)
   );
+  // Retry anything that failed (e.g. a chunk that was still loading), in order.
+  for (let attempt = 0; attempt < 2 && failed.length; attempt++) {
+    const again = failed.splice(0);
+    const byTile = new Map();
+    for (const op of again) {
+      const a = opAnchor(op);
+      const key = `${Math.floor(a.x / TILE)},${Math.floor(a.z / TILE)}`;
+      if (!byTile.has(key)) byTile.set(key, []);
+      byTile.get(key).push(op);
+    }
+    for (const [key, ops] of byTile) {
+      const [tx, tz] = key.split(",").map(Number);
+      const release = await loadTile(dim, tx * TILE, tz * TILE, Math.max(-60, Math.min(300, opAnchor(ops[0]).y)));
+      await system.waitTicks(10);
+      for (const op of ops) if (!applyOp(dim, op)) failed.push(op);
+      release();
+    }
+  }
+  if (failed.length) console.warn(`[ww2] build ${name}: ${failed.length} operation(s) could not be applied`);
   debugLog(`build ${name}: done`);
 }
 

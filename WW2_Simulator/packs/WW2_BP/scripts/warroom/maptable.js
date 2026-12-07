@@ -198,7 +198,14 @@ function* renderTerrain() {
         if (++changes % CONFIG.map.terrainBlocksPerTick === 0) yield;
       }
     }
-    if (j % 8 === 0) yield;
+    if (j % 8 === 0) {
+      yield;
+      // everyone left the HQ mid-redraw: stop, the next pass picks up from here
+      if (!hqLoaded()) {
+        renderJob = -1;
+        return;
+      }
+    }
   }
   renderJob = -1;
 }

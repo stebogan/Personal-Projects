@@ -43,7 +43,7 @@ Use a fresh world if you can. Uranium ore only generates in newly generated chun
 | Turrets | Ride a sentry or AA gun. Aim with your view and **attack** (left-click / tap) to fire a burst. Don't press JUMP: Bedrock dismounts you. Interact with MG belts or AA shells to reload, or with an iron ingot to repair. Craft kits to place new ones. |
 | Uranium | Mine **uranium ore** (diamond depth) with an iron pickaxe or better. Raw uranium → **Crusher** → dust → **Centrifuge** (+coal) → enriched uranium. The centrifuge is loud, so raids get bigger while it runs. |
 | The bomb | 8 enriched uranium + iron block = **Bomb Core**. Iron blocks + TNT + redstone block = **Bomb Casing**. Assemble both in the **Bomb Bay**, then use the bomb on the **bomber** to load it. |
-| Fly | Ride a plane. **W/S** = throttle, **look** = steer, **attack** (left-click / tap) = gun burst (fighter) or drop a bomb (bomber, airborne only; attack twice to release the atomic bomb), **sneak** = bail out with a parachute. Don't press JUMP: Bedrock dismounts riders who jump. Reach takeoff speed on the runway and look up to lift off. Land slowly and level. Refuel and rearm on the yellow **refuel pad**, which pulls from nearby chests, or use fuel/bombs/belts on the plane directly. |
+| Fly | Ride a plane. **W/S** = throttle, **look** = steer, **attack** (left-click / tap) = gun burst (fighter) or drop a bomb (bomber, airborne only; attack twice to release the atomic bomb), **sneak** = bail out with a parachute. Don't press JUMP: Bedrock dismounts riders who jump. Reach takeoff speed on the runway and look up to lift off. To land: get below about 100 km/h and descend gently. Under 15 blocks a LANDING line on the HUD shows whether your speed and descent are OK, and below 6 blocks the plane softens a moderate descent for you. A firm touchdown is a *hard landing* that damages the plane; only a fast or steep one is a crash. Let go of W after touchdown and the plane rolls to a stop. Refuel and rearm on the yellow **refuel pad**, which pulls from nearby chests, or use fuel/bombs/belts on the plane directly. |
 | Outposts | Mine each obsidian **spawn beacon** with a diamond pickaxe (about 30 s, and it raises the alarm), or nuke it. Then clear the area and stand at the flag for 60 s to **capture** it. Captured outposts become forward bases: their radar joins your network, their refinery speeds up your centrifuge, and you can use the flag as a respawn point. You can also **blow up** an outpost refinery with satchel charges or bombs (−5% enemy progress). |
 | War Room | The 64×64 map table in the HQ shows terrain and live icons inside radar coverage. Use the **War Room Console** to pan, zoom, read the situation report and see the activity log. |
 | Radiation | Carrying uranium (and standing in fallout) causes hunger, then weakness, then wither. A full **hazmat suit** blocks it. |
@@ -67,7 +67,8 @@ and through the **WW2 Debug Menu** item (`/give @s ww2:debug_tool`, or `/ww2:deb
 | `kit <1-4>` | Tier 1 / 2 / 3 gear, 4 = bomb parts + nuke |
 | `tp [index]` | Teleport above a base (no value lists the indexes) |
 | `verbose` | Toggle verbose logging (content log + chat for you) |
-| `rebuild_compound` | Re-run the compound build (idempotent) |
+| `rebuild_compound` | Repair the compound: re-runs terrain and buildings (keeps campaign state, no duplicate turrets or chest refills) |
+| `rebuild_bases` | Repair every Legion base that was already built, the next time a player comes near it (doesn't bring back destroyed beacons or refineries) |
 | `reset_campaign` | New campaign: progress, stats and outpost ownership reset, beacons restored |
 | `win` | Force victory (testing) |
 

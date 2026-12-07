@@ -75,18 +75,38 @@ export function generateLayout() {
 
 let compoundBuilding = false;
 
+const samePos = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y && a.z === b.z;
+
+/**
+ * Repair mode: re-run only terrain and buildings. Drops entity spawns and
+ * chest refills, and doesn't resurrect things the players already destroyed.
+ * @param {import("./builder.js").Plan} plan
+ * @param {(op: any) => boolean} keepSet  return false to skip a block placement
+ */
+function stripForRepair(plan, keepSet) {
+  plan.ops = plan.ops.filter((op) => op.t === "fill" || (op.t === "set" && keepSet(op)));
+}
+
 export async function buildCompound() {
   if (compoundBuilding) return;
   compoundBuilding = true;
   titleAll("§6Allied Command", "§7Constructing the compound...");
-  const ground = await withLoaded(0, 64, 0, (dim) => medianGround(dim, 0, 0, 60));
-  const gy = Math.min(ground.y + 1, 120);
+  // A rebuild reuses the original floor level so it lines up with what exists.
+  let gy = S.compound.info ? S.campaign.groundY : undefined;
+  if (gy === undefined) {
+    const ground = await withLoaded(0, 64, 0, (dim) => medianGround(dim, 0, 0, 60));
+    gy = Math.min(ground.y + 1, 120);
+  }
   S.campaign.groundY = gy;
+  const repair = S.campaign.compoundBuilt;
   const { plan, info } = compoundPlan(0, gy, 0);
+  if (repair) stripForRepair(plan, (op) => !(op.block === "ww2:radar" && !S.compound.radar?.alive));
   await build("compound", plan);
   S.compound.info = info;
-  S.compound.radar = { alive: true, pos: info.radar };
-  S.compound.turretsAlive = info.sentries.length + info.aa.length;
+  if (!repair) {
+    S.compound.radar = { alive: true, pos: info.radar };
+    S.compound.turretsAlive = info.sentries.length + info.aa.length;
+  }
   S.campaign.compoundBuilt = true;
   world.setDefaultSpawnLocation(info.spawn);
   markDirty();
@@ -109,13 +129,27 @@ async function buildBase(rec, isCapital) {
   building.add(rec.id);
   try {
     const half = isCapital ? CONFIG.world.capitalSize / 2 : CONFIG.world.outpostSize / 2;
-    const ground = await withLoaded(rec.x, 64, rec.z, (dim) => medianGround(dim, rec.x, rec.z, half - 4));
-    const gy = Math.min(ground.y + 1, 140);
+    let gy = rec.y;
+    if (gy === null || gy === undefined) {
+      const ground = await withLoaded(rec.x, 64, rec.z, (dim) => medianGround(dim, rec.x, rec.z, half - 4));
+      gy = Math.min(ground.y + 1, 140);
+    }
     rec.y = gy;
     const { plan, info } = isCapital ? capitalPlan(rec.x, gy, rec.z, rec) : outpostPlan(rec.x, gy, rec.z, rec);
-    rec.beacons = info.beacons;
-    rec.origBeacons = info.beacons.map((p) => ({ ...p }));
-    rec.beaconsLeft = info.beacons.length;
+    if (rec.everCompleted) {
+      // Repair: keep the campaign state, don't re-place what was destroyed.
+      stripForRepair(plan, (op) => {
+        if (op.block === "ww2:spawn_beacon") return rec.beacons.some((b) => samePos(b, op.p));
+        if (op.block === "ww2:refinery_core") return rec.refinery !== "destroyed";
+        if (op.block === "ww2:radar") return !!rec.radarAlive;
+        if (op.block === "ww2:capture_flag") return rec.owner !== "allied";
+        return true;
+      });
+    } else {
+      rec.beacons = info.beacons;
+      rec.origBeacons = info.beacons.map((p) => ({ ...p }));
+      rec.beaconsLeft = info.beacons.length;
+    }
     rec.radar = info.radar;
     rec.refineryPos = info.refinery;
     rec.flag = info.flag ?? null;
@@ -125,6 +159,7 @@ async function buildBase(rec, isCapital) {
     markDirty();
     await build(rec.id, plan);
     rec.buildComplete = true;
+    rec.everCompleted = true;
     markDirty();
     logEvent(`Scouts report ${rec.name} sighted.`, false);
     saveState(true);

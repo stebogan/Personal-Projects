@@ -10,7 +10,7 @@ import { revealMap } from "../warroom/maptable.js";
 import { buildCompound } from "../world/setup.js";
 import { resetCampaign, statsText, victory } from "../endgame/endgame.js";
 
-export const ACTIONS = ["menu", "status", "reveal", "nuke_progress", "raid", "air_raid", "kit", "tp", "verbose", "rebuild_compound",
+export const ACTIONS = ["menu", "status", "reveal", "nuke_progress", "raid", "air_raid", "kit", "tp", "verbose", "rebuild_compound", "rebuild_bases",
   "reset_campaign", "win"];
 
 const KITS = {
@@ -107,6 +107,20 @@ export function runAction(action, value, player) {
       markDirty();
       say(`§7Verbose logging ${S.debug.verbose ? "ON" : "OFF"}.`);
       break;
+    case "rebuild_bases": {
+      // Re-run every Legion base that was already built; each rebuild happens
+      // the next time a player is near it (same floor level, no duplicates).
+      const bases = S.capital ? [...S.outposts, S.capital] : S.outposts;
+      let n = 0;
+      for (const b of bases) if (b.built) {
+        if (b.buildComplete) b.everCompleted = true; // repair, don't reset it
+        b.buildComplete = false;
+        n++;
+      }
+      markDirty();
+      say(`§7${n} base(s) will be repaired when a player next comes near them.`);
+      break;
+    }
     case "rebuild_compound":
       buildCompound();
       say("§7Rebuilding the compound...");
@@ -140,7 +154,7 @@ export async function debugMenu(player) {
   const items = [
     ["Status", "status"], ["Reveal map", "reveal"], ["Set enemy nuke progress...", "nuke_progress"], ["Spawn raid near me", "raid"],
     ["Spawn bombing run", "air_raid"], ["Give tier kit...", "kit"], ["Teleport to base...", "tp"], ["Toggle verbose logging", "verbose"],
-    ["Rebuild compound", "rebuild_compound"], ["Reset campaign", "reset_campaign"],
+    ["Rebuild compound", "rebuild_compound"], ["Repair Legion bases", "rebuild_bases"], ["Reset campaign", "reset_campaign"],
   ];
   const f = new ActionFormData().title("WW2 Debug");
   for (const [label] of items) f.button(label);

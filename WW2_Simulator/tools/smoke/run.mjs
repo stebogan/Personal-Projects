@@ -1,5 +1,12 @@
 // Smoke test: load the real add-on scripts against the stub API and run them.
 import * as mc from "./stub-server.mjs";
+// Builder failures are reported with console.warn; treat them as test failures.
+const origWarn = console.warn;
+console.warn = (...args) => {
+  const m = args.join(" ");
+  if (m.includes("could not be applied") || m.includes("build ") && m.includes("failed")) mc.stats.errors.push(m);
+  origWarn(...args);
+};
 const t0 = Date.now();
 await import("../../packs/WW2_BP/scripts/main.js");
 mc.fireStartup();
@@ -16,6 +23,7 @@ for (const o of S.outposts) {
 }
 // Build the compound (waits for a player, then runs the builder)
 await mc.runTicks(3000);
+console.log(`writes into unloaded chunks so far (retried): ${mc.stats.unloadedWrites}`);
 console.log(`compound built: ${S.campaign.compoundBuilt}, fills ${mc.stats.fills} (${mc.stats.fillBlocks} blocks, max ${mc.stats.maxFill}), sets ${mc.stats.sets}, ticking areas ${mc.stats.tickingAreas}`);
 console.log("spawned:", JSON.stringify(mc.stats.spawns));
 // Walk to an outpost and the capital so they get built lazily
@@ -24,8 +32,33 @@ p.location = { x: o.x + 10, y: 70, z: o.z + 10 };
 await mc.runTicks(1500);
 p.location = { x: S.capital.x + 10, y: 70, z: S.capital.z };
 await mc.runTicks(2500);
+// Every build write must land in a loaded chunk; the old builder silently lost
+// hundreds of fill pieces this way (square holes in the bases).
+if (mc.stats.unloadedWrites > 0) mc.stats.errors.push(`${mc.stats.unloadedWrites} build writes hit unloaded chunks`);
 console.log(`outpost built: ${o.built}/${o.buildComplete} beacons ${o.beaconsLeft}; capital built: ${S.capital.built}/${S.capital.buildComplete} core ${JSON.stringify(S.capital.core)}`);
 console.log("spawned:", JSON.stringify(mc.stats.spawns));
+// Landing model: gentle approaches land, a firm one is a hard landing, a dive crashes.
+{
+  const { __test } = await import("../../packs/WW2_BP/scripts/aircraft/planes.js");
+  p.location = { x: 600, y: 71, z: 600 };
+  const trial = (speed, pitch) => {
+    const e = mc.fakeDim.spawnEntity("ww2:fighter", { x: 600, y: 90, z: 600 });
+    e.setDynamicProperty("ww2:fuel", 3600);
+    const st = { e, speed, yaw: 0, pitch, airborne: true };
+    for (let i = 0; i < 600; i++) {
+      p.location = { ...e.location }; // the pilot rides along, keeping chunks loaded
+      if (!__test.flyStep(st, { throttle: 0, yaw: 0, pitch, pilot: undefined })) return "crash";
+      if (!st.airborne) return "landed";
+    }
+    return "still flying";
+  };
+  const cases = [[1.0, 8, "landed"], [1.3, 12, "landed"], [1.8, 15, "landed"], [2.2, 45, "crash"], [0.9, 30, "landed"]];
+  for (const [speed, pitch, want] of cases) {
+    const got = trial(speed, pitch);
+    console.log(`landing speed ${speed} pitch ${pitch}: ${got}`);
+    if (got !== want) mc.stats.errors.push(`landing speed ${speed} pitch ${pitch}: expected ${want}, got ${got}`);
+  }
+}
 // Back home and run ~2 in-game days of simulation
 p.location = { x: 0, y: 70, z: 30 };
 const { spawnRaid } = await import("../../packs/WW2_BP/scripts/strategic/sim.js");

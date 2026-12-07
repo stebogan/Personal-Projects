@@ -167,7 +167,17 @@ export const CONFIG = {
     maxSpeed: { fighter: 2.2, bomber: 1.6 },
     accel: 0.03,
     stallSpeed: 0.7,
-    safeLandingSpeed: 1.2,
+    // Landing: touch down at or below safeLandingSpeed with a sink rate at or
+    // below maxSinkRate (blocks/tick). Up to hardLandingFactor x those limits is
+    // a hard landing (plane damaged by hardLandingDamage of its max health);
+    // beyond that the plane crashes. Below landingAssistHeight the sink rate is
+    // limited automatically when you are slow enough.
+    safeLandingSpeed: 1.4,
+    maxSinkRate: 0.45,
+    hardLandingFactor: 1.6,
+    hardLandingDamage: 0.3,
+    landingAssistHeight: 6,
+    groundFriction: 0.02,
     turnRateDeg: 4, // max yaw/pitch change per tick
     gunDamage: 5,
     gunRange: 80,
